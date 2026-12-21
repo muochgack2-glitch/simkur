@@ -270,4 +270,82 @@ class GuruWaliReportController extends Controller
             'Cache-Control' => 'no-cache, no-store, must-revalidate',
         ]);
     }
+
+    public function downloadProfileTemplateWord($periodId)
+    {
+        $period = HomeroomSurveyPeriod::with('academicYear')->findOrFail($periodId);
+        $teacher = auth()->user();
+
+        $kopDataUri = $this->getKopSuratDataUri();
+        $schoolName = Setting::getValue('school_name', 'SMK PGRI Blora');
+        $principalName = Setting::getValue('principal_name', '........................................');
+        $principalNiy = Setting::getValue('principal_niy', '........................');
+        $signatureCity = Setting::getValue('signature_city', 'Blora');
+
+        $html = view('guru-wali.word-profile', [
+            'isTemplate' => true,
+            'period' => $period,
+            'teacher' => $teacher,
+            'student' => null,
+            'profile' => null,
+            'kopDataUri' => $kopDataUri,
+            'schoolName' => $schoolName,
+            'principalName' => $principalName,
+            'principalNiy' => $principalNiy,
+            'signatureCity' => $signatureCity,
+        ])->render();
+
+        $filename = 'Template-Profil-Awal-Guru-Wali.doc';
+
+        return response($html, 200, [
+            'Content-Type' => 'application/vnd.ms-word; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Cache-Control' => 'no-cache, no-store, must-revalidate',
+        ]);
+    }
+
+    public function downloadProfileWord($periodId, $studentId)
+    {
+        $period = HomeroomSurveyPeriod::with('academicYear')->findOrFail($periodId);
+
+        $assignment = HomeroomSurveyAssignment::where('period_id', $period->id)
+            ->where('student_id', $studentId)
+            ->with(['student', 'student.schoolClass', 'teacher'])
+            ->firstOrFail();
+
+        if ($assignment->teacher_id !== auth()->id() && !$this->canMonitor()) {
+            abort(403, 'Anda tidak memiliki akses untuk mengunduh profil siswa ini.');
+        }
+
+        $profile = GwStudentProfile::where('period_id', $period->id)
+            ->where('student_id', $studentId)
+            ->first();
+
+        $kopDataUri = $this->getKopSuratDataUri();
+        $schoolName = Setting::getValue('school_name', 'SMK PGRI Blora');
+        $principalName = Setting::getValue('principal_name', '........................................');
+        $principalNiy = Setting::getValue('principal_niy', '........................');
+        $signatureCity = Setting::getValue('signature_city', 'Blora');
+
+        $html = view('guru-wali.word-profile', [
+            'isTemplate' => false,
+            'period' => $period,
+            'teacher' => $assignment->teacher,
+            'student' => $assignment->student,
+            'profile' => $profile,
+            'kopDataUri' => $kopDataUri,
+            'schoolName' => $schoolName,
+            'principalName' => $principalName,
+            'principalNiy' => $principalNiy,
+            'signatureCity' => $signatureCity,
+        ])->render();
+
+        $filename = 'Profil-Awal-' . Str::slug($assignment->student?->name ?? 'siswa') . '.doc';
+
+        return response($html, 200, [
+            'Content-Type' => 'application/vnd.ms-word; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Cache-Control' => 'no-cache, no-store, must-revalidate',
+        ]);
+    }
 }

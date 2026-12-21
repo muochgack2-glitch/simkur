@@ -7,6 +7,12 @@
             <p class="text-sm text-gray-600 mt-1">Daftar binaan, profil awal, SK Penugasan, dan laporan akhir Guru Wali.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+            @if($period)
+                <a href="{{ route('guru-wali.profiles.template-word', $period->id) }}"
+                   class="inline-flex items-center px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-sm font-medium rounded-lg transition">
+                    📄 Template Word Profil
+                </a>
+            @endif
             @if($period && $period->sk_file_path)
                 <a href="{{ route('guru-wali.sk.download', $period->id) }}" target="_blank"
                    class="inline-flex items-center px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 text-sm font-medium rounded-lg transition">
@@ -105,11 +111,19 @@
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">Belum Diisi</span>
                                 @endif
                             </td>
-                            <td class="px-4 py-3 text-center">
-                                <button wire:click="openProfileModal({{ $assignment->student_id }})"
-                                        class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 transition">
-                                    {{ $profile ? 'Edit Profil Awal' : 'Isi Profil Awal' }}
-                                </button>
+                            <td class="px-4 py-3 text-center whitespace-nowrap">
+                                <div class="inline-flex items-center gap-1.5">
+                                    <button wire:click="openProfileModal({{ $assignment->student_id }})"
+                                            class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 transition">
+                                        {{ $profile ? 'Edit Profil Awal' : 'Isi Profil Awal' }}
+                                    </button>
+                                    @if($periodId)
+                                        <a href="{{ route('guru-wali.profiles.word', ['periodId' => $periodId, 'studentId' => $assignment->student_id]) }}"
+                                           class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
+                                            Word
+                                        </a>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @empty
@@ -159,9 +173,19 @@
                                   class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"></textarea>
                     </div>
 
-                    <div class="pt-3 border-t border-gray-100 flex justify-end gap-2">
-                        <button type="button" wire:click="closeProfileModal" class="px-4 py-2 text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium">Batal</button>
-                        <button type="submit" class="px-5 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium">Simpan Profil</button>
+                    <div class="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2">
+                        @if($periodId && $editingStudentId)
+                            <a href="{{ route('guru-wali.profiles.word', ['periodId' => $periodId, 'studentId' => $editingStudentId]) }}"
+                               class="px-3.5 py-2 text-sm bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg font-medium">
+                                📄 Unduh Word
+                            </a>
+                        @else
+                            <div></div>
+                        @endif
+                        <div class="flex gap-2">
+                            <button type="button" wire:click="closeProfileModal" class="px-4 py-2 text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium">Batal</button>
+                            <button type="submit" class="px-5 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium">Simpan Profil</button>
+                        </div>
                     </div>
                 </form>
             </div>

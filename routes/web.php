@@ -366,6 +366,8 @@ Route::middleware(['auth', 'check.role'])->group(function () {
     // Guru Wali — Pendampingan (Guru, Waka Kurikulum, Kepala Sekolah, Admin)
     Route::middleware('check.role:guru,waka_kurikulum,kepala_sekolah,admin')->prefix('guru-wali')->name('guru-wali.')->group(function () {
         Route::get('/binaan', \App\Livewire\GuruWali\MyStudents::class)->name('students');
+        Route::get('/binaan/{periodId}/profil-template-word', [\App\Http\Controllers\GuruWaliReportController::class, 'downloadProfileTemplateWord'])->name('profiles.template-word');
+        Route::get('/binaan/{periodId}/profil-word/{studentId}', [\App\Http\Controllers\GuruWaliReportController::class, 'downloadProfileWord'])->name('profiles.word');
         Route::get('/jurnal', \App\Livewire\GuruWali\Journals::class)->name('journals');
         Route::get('/jurnal/template-word/{periodId}', [\App\Http\Controllers\GuruWaliReportController::class, 'downloadJournalTemplateWord'])->name('journals.template-word');
         Route::get('/jurnal/{journalId}/cetak', [\App\Http\Controllers\GuruWaliReportController::class, 'printJournal'])->name('journals.print');
