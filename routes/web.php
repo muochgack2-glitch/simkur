@@ -185,6 +185,10 @@ Route::get('/kaldik/download', [PublicCalendarController::class, 'downloadPdf'])
 // New: Monitoring Jurnal Public Route
 Route::get('/monitoring/jurnal-hari-ini', \App\Livewire\JournalMonitoring\Index::class)->name('monitoring.journal.today');
 
+// New: Homeroom Survey Public Routes (for students to fill survey)
+Route::get('/survey/wali', \App\Livewire\HomeroomSurvey\Public\Landing::class)->name('public.homeroom-survey.landing');
+Route::get('/survey/wali/form', \App\Livewire\HomeroomSurvey\Public\Form::class)->name('public.homeroom-survey.form');
+
 // Credentials Page - Password Protected (untuk distribusi akun)
 Route::get('/user', [CredentialsController::class, 'index'])->name('credentials');
 Route::post('/user/verify', [CredentialsController::class, 'verify'])->name('credentials.verify');
@@ -334,6 +338,28 @@ Route::middleware(['auth', 'check.role'])->group(function () {
     
     // Arsip Tahun Ajaran (Admin, Kepala Sekolah, Waka Kurikulum)
     Route::middleware('check.role:admin,kepala_sekolah,waka_kurikulum')->get('/arsip', ArsipIndex::class)->name('arsip.index');
+
+    // Homeroom Survey / Pemetaan Guru Wali (Admin & Waka Kurikulum)
+    Route::middleware('check.role:admin,waka_kurikulum')->prefix('admin/pemetaan-wali')->name('homeroom-survey.admin.')->group(function () {
+        // Periods Management
+        Route::get('/periode', \App\Livewire\HomeroomSurvey\Admin\Periods\Index::class)->name('periods.index');
+        Route::get('/periode/create', \App\Livewire\HomeroomSurvey\Admin\Periods\Create::class)->name('periods.create');
+        Route::get('/periode/{id}/edit', \App\Livewire\HomeroomSurvey\Admin\Periods\Edit::class)->name('periods.edit');
+        
+        // Candidates Management
+        Route::get('/periode/{periodId}/kandidat', \App\Livewire\HomeroomSurvey\Admin\Candidates\Manage::class)->name('candidates.manage');
+
+        // Global Questions Settings
+        Route::get('/pengaturan-pertanyaan', \App\Livewire\HomeroomSurvey\Admin\Questions\Settings::class)->name('questions.settings');
+
+        // Monitoring & Results
+        Route::get('/periode/{periodId}/responden', \App\Livewire\HomeroomSurvey\Admin\Monitoring\Responders::class)->name('monitoring.responders');
+        Route::get('/periode/{periodId}/hasil', \App\Livewire\HomeroomSurvey\Admin\Monitoring\Results::class)->name('monitoring.results');
+
+        // Excel Exports
+        Route::get('/periode/{periodId}/responden/export', [\App\Http\Controllers\HomeroomSurveyExportController::class, 'exportResponders'])->name('monitoring.responders.export');
+        Route::get('/periode/{periodId}/hasil/export', [\App\Http\Controllers\HomeroomSurveyExportController::class, 'exportResults'])->name('monitoring.results.export');
+    });
 
     // Class Promotion / Kenaikan Kelas (Admin & Waka Kurikulum)
     Route::middleware('check.role:admin,waka_kurikulum')->prefix('class-promotion')->name('class-promotion.')->group(function () {

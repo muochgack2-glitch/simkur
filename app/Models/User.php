@@ -27,6 +27,7 @@ class User extends Authenticatable
         'no_hp',
         'parent_name',
         'parent_phone',
+        'birth_date',
         'password',
         'role',
         'grade',
@@ -69,6 +70,7 @@ class User extends Authenticatable
             'is_teaching_factory' => 'boolean',
             'is_alumni' => 'boolean',
             'taught_majors' => 'array',
+            'birth_date' => 'date',
             'last_login_at' => 'datetime',
         ];
     }

@@ -332,6 +332,45 @@
                             </div>
                         @endif
                         
+                        <!-- Pemetaan Guru Wali (Admin & Waka Kurikulum) -->
+                        @if(auth()->user()->isAdmin() || auth()->user()->isWakaKurikulum())
+                            @php
+                                $activeHomeroomSurveyPeriod = \App\Models\HomeroomSurveyPeriod::where('is_active', true)->first();
+                            @endphp
+                            <div x-data="{ open: false }" class="relative">
+                                <button @click="open = !open" class="px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('homeroom-survey.*') ? 'bg-blue-50 text-blue-700' : 'text-gray-700 hover:bg-gray-100' }} transition flex items-center">
+                                    📋 Guru Wali
+                                    <svg class="ml-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </button>
+                                <div x-show="open" @click.away="open = false" x-cloak
+                                     class="absolute left-0 mt-2 w-60 rounded-lg bg-white shadow-lg ring-1 ring-black ring-opacity-5 z-50">
+                                    <div class="py-1">
+                                        <a href="{{ route('homeroom-survey.admin.periods.index') }}" class="block px-4 py-2 text-sm {{ request()->routeIs('homeroom-survey.admin.periods.*') ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
+                                            📅 Kelola Periode
+                                        </a>
+                                        <a href="{{ route('homeroom-survey.admin.questions.settings') }}" class="block px-4 py-2 text-sm {{ request()->routeIs('homeroom-survey.admin.questions.*') ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
+                                            ⚙️ Pengaturan Pertanyaan
+                                        </a>
+                                        @if($activeHomeroomSurveyPeriod)
+                                            <hr class="my-1 border-gray-200">
+                                            <a href="{{ route('homeroom-survey.admin.monitoring.responders', $activeHomeroomSurveyPeriod->id) }}" class="block px-4 py-2 text-sm {{ request()->routeIs('homeroom-survey.admin.monitoring.responders') ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
+                                                👥 Monitoring Responden
+                                            </a>
+                                            <a href="{{ route('homeroom-survey.admin.monitoring.results', $activeHomeroomSurveyPeriod->id) }}" class="block px-4 py-2 text-sm {{ request()->routeIs('homeroom-survey.admin.monitoring.results') ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
+                                                📊 Hasil Rekapitulasi
+                                            </a>
+                                        @else
+                                            <div class="px-4 py-2 text-xs text-gray-500 italic border-t border-gray-100 mt-1">
+                                                Tidak ada periode aktif
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+
                         <!-- Pengaturan (Admin only) -->
                         @if(auth()->user()->isAdmin())
                             <div x-data="{ open: false }" class="relative">
@@ -689,6 +728,35 @@
                             </div>
                     @endif
                     
+                    <!-- Pemetaan Guru Wali (Admin & Waka Kurikulum) -->
+                    @if(auth()->user()->isAdmin() || auth()->user()->isWakaKurikulum())
+                        @php
+                            $activeHomeroomSurveyPeriodMobile = \App\Models\HomeroomSurveyPeriod::where('is_active', true)->first();
+                        @endphp
+                        <div x-data="{ open: false }">
+                            <button @click="open = !open" class="flex items-center justify-between w-full px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100 rounded-lg transition">
+                                <span>📋 Pemetaan Guru Wali</span>
+                                <svg :class="open && 'rotate-180'" class="w-4 h-4 text-gray-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <div x-show="open" class="border-l-2 border-gray-200 pl-2 ml-2 space-y-1 mt-1">
+                                <a href="{{ route('homeroom-survey.admin.periods.index') }}" class="block px-3 py-2 text-sm rounded-lg {{ request()->routeIs('homeroom-survey.admin.periods.*') ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
+                                    📅 Kelola Periode
+                                </a>
+                                <a href="{{ route('homeroom-survey.admin.questions.settings') }}" class="block px-3 py-2 text-sm rounded-lg {{ request()->routeIs('homeroom-survey.admin.questions.*') ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
+                                    ⚙️ Pengaturan Pertanyaan
+                                </a>
+                                @if($activeHomeroomSurveyPeriodMobile)
+                                    <a href="{{ route('homeroom-survey.admin.monitoring.responders', $activeHomeroomSurveyPeriodMobile->id) }}" class="block px-3 py-2 text-sm rounded-lg {{ request()->routeIs('homeroom-survey.admin.monitoring.responders') ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
+                                        👥 Monitoring Responden
+                                    </a>
+                                    <a href="{{ route('homeroom-survey.admin.monitoring.results', $activeHomeroomSurveyPeriodMobile->id) }}" class="block px-3 py-2 text-sm rounded-lg {{ request()->routeIs('homeroom-survey.admin.monitoring.results') ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
+                                        📊 Hasil Rekapitulasi
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
+
                     <!-- Pengaturan -->
                     @if(auth()->user()->isAdmin())
                         <div x-data="{ open: false }">
