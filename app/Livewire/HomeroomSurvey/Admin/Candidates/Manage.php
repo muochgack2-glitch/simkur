@@ -125,10 +125,13 @@ class Manage extends BaseComponent
 
         // Add new candidates
         foreach ($toAdd as $teacherId) {
+            $rawCapacity = $this->capacities[$teacherId] ?? null;
+            $capacity = ($rawCapacity !== null && $rawCapacity !== '') ? (int) $rawCapacity : null;
+
             HomeroomSurveyCandidate::create([
                 'period_id' => $this->periodId,
                 'teacher_id' => $teacherId,
-                'max_capacity' => $this->capacities[$teacherId] ?? null,
+                'max_capacity' => $capacity,
                 'is_active' => true,
             ]);
         }
@@ -136,10 +139,13 @@ class Manage extends BaseComponent
         // Update capacities for existing candidates
         foreach ($this->selectedTeachers as $teacherId) {
             if (in_array($teacherId, $existingCandidates) && !in_array($teacherId, $toAdd)) {
+                $rawCapacity = $this->capacities[$teacherId] ?? null;
+                $capacity = ($rawCapacity !== null && $rawCapacity !== '') ? (int) $rawCapacity : null;
+
                 HomeroomSurveyCandidate::where('period_id', $this->periodId)
                     ->where('teacher_id', $teacherId)
                     ->update([
-                        'max_capacity' => $this->capacities[$teacherId] ?? null,
+                        'max_capacity' => $capacity,
                     ]);
             }
         }
