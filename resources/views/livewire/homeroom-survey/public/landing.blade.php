@@ -10,6 +10,9 @@
             </div>
             <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mb-1.5 sm:mb-2">Selamat Datang</h2>
             <p class="text-sm sm:text-base text-gray-600">Pilih kelas dan nama Anda untuk melanjutkan ke survey pemetaan guru wali</p>
+            <a href="{{ route('public.guru-wali.info') }}" class="inline-flex items-center gap-1 mt-2 text-xs sm:text-sm font-medium text-blue-600 hover:text-blue-800 hover:underline">
+                ℹ️ Mengenal apa itu Guru Wali
+            </a>
         </div>
 
         @if($activePeriod)

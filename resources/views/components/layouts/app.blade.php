@@ -350,6 +350,9 @@
                                         <a href="{{ route('homeroom-survey.admin.periods.index') }}" class="block px-4 py-2 text-sm {{ request()->routeIs('homeroom-survey.admin.periods.*') ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
                                             📅 Kelola Periode
                                         </a>
+                                        <a href="{{ route('public.guru-wali.info') }}" target="_blank" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                            ℹ️ Mengenal Guru Wali
+                                        </a>
                                         <a href="{{ route('homeroom-survey.admin.questions.settings') }}" class="block px-4 py-2 text-sm {{ request()->routeIs('homeroom-survey.admin.questions.*') ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
                                             ⚙️ Pengaturan Pertanyaan
                                         </a>
@@ -741,6 +744,9 @@
                             <div x-show="open" class="border-l-2 border-gray-200 pl-2 ml-2 space-y-1 mt-1">
                                 <a href="{{ route('homeroom-survey.admin.periods.index') }}" class="block px-3 py-2 text-sm rounded-lg {{ request()->routeIs('homeroom-survey.admin.periods.*') ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
                                     📅 Kelola Periode
+                                </a>
+                                <a href="{{ route('public.guru-wali.info') }}" target="_blank" class="block px-3 py-2 text-sm rounded-lg text-gray-700 hover:bg-gray-100">
+                                    ℹ️ Mengenal Guru Wali
                                 </a>
                                 <a href="{{ route('homeroom-survey.admin.questions.settings') }}" class="block px-3 py-2 text-sm rounded-lg {{ request()->routeIs('homeroom-survey.admin.questions.*') ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
                                     ⚙️ Pengaturan Pertanyaan

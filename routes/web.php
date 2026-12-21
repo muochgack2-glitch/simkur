@@ -186,6 +186,7 @@ Route::get('/kaldik/download', [PublicCalendarController::class, 'downloadPdf'])
 Route::get('/monitoring/jurnal-hari-ini', \App\Livewire\JournalMonitoring\Index::class)->name('monitoring.journal.today');
 
 // New: Homeroom Survey Public Routes (for students to fill survey)
+Route::view('/guru-wali', 'guru-wali.info')->name('public.guru-wali.info');
 Route::get('/survey/wali', \App\Livewire\HomeroomSurvey\Public\Landing::class)->name('public.homeroom-survey.landing');
 Route::get('/survey/wali/form', \App\Livewire\HomeroomSurvey\Public\Form::class)->name('public.homeroom-survey.form');
 
