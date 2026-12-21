@@ -229,18 +229,38 @@
 <body>
 
     <!-- Top Header -->
+    @php
+        $gwLogoPath = \App\Models\Setting::getValue('school_logo', null);
+        $gwLogoUrl = null;
+        if ($gwLogoPath && file_exists(public_path($gwLogoPath))) {
+            $gwLogoUrl = asset($gwLogoPath);
+        } elseif ($gwLogoPath && file_exists(storage_path('app/public/' . $gwLogoPath))) {
+            $gwLogoUrl = asset('storage/' . $gwLogoPath);
+        } elseif (file_exists(public_path('images/logo.png'))) {
+            $gwLogoUrl = asset('images/logo.png');
+        } elseif (file_exists(public_path('images/logo.jpg'))) {
+            $gwLogoUrl = asset('images/logo.jpg');
+        } elseif (file_exists(public_path('images/logo.svg'))) {
+            $gwLogoUrl = asset('images/logo.svg');
+        }
+        $gwSchoolName = \App\Models\Setting::getValue('school_name', 'SMK PGRI Blora');
+    @endphp
     <header class="gw-header">
         <div class="gw-container">
             <div class="gw-header-inner">
                 <div class="gw-brand">
-                    <div class="gw-brand-icon">
-                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
-                        </svg>
-                    </div>
+                    @if($gwLogoUrl)
+                        <img src="{{ $gwLogoUrl }}" alt="Logo {{ $gwSchoolName }}" style="width:38px;height:38px;object-fit:contain;border-radius:8px;flex-shrink:0;">
+                    @else
+                        <div class="gw-brand-icon">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                            </svg>
+                        </div>
+                    @endif
                     <div>
                         <div class="gw-brand-title">Mengenal Guru Wali</div>
-                        <div class="gw-brand-sub">SMK PGRI Blora · SIMKUR</div>
+                        <div class="gw-brand-sub">{{ $gwSchoolName }} · SIMKUR</div>
                     </div>
                 </div>
 
