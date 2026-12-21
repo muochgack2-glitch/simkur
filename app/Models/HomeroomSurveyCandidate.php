@@ -88,11 +88,11 @@ class HomeroomSurveyCandidate extends Model
 
     /**
      * Get number of students currently assigned to this teacher
-     * (This will be used in Phase 2 when assignment feature is added)
      */
-    private function getAssignedStudentsCount(): int
+    public function getAssignedStudentsCount(): int
     {
-        // TODO: Implement when assignment table is created
-        return 0;
+        return HomeroomSurveyAssignment::where('period_id', $this->period_id)
+            ->where('teacher_id', $this->teacher_id)
+            ->count();
     }
 }

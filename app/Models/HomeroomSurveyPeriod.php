@@ -52,6 +52,11 @@ class HomeroomSurveyPeriod extends Model
         return $this->hasMany(HomeroomSurveyResponse::class, 'period_id');
     }
 
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(HomeroomSurveyAssignment::class, 'period_id');
+    }
+
     /**
      * Scopes
      */

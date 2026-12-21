@@ -359,6 +359,7 @@ Route::middleware(['auth', 'check.role'])->group(function () {
         // Excel Exports
         Route::get('/periode/{periodId}/responden/export', [\App\Http\Controllers\HomeroomSurveyExportController::class, 'exportResponders'])->name('monitoring.responders.export');
         Route::get('/periode/{periodId}/hasil/export', [\App\Http\Controllers\HomeroomSurveyExportController::class, 'exportResults'])->name('monitoring.results.export');
+        Route::get('/periode/{periodId}/penetapan/export', [\App\Http\Controllers\HomeroomSurveyExportController::class, 'exportAssignments'])->name('monitoring.assignments.export');
     });
 
     // Class Promotion / Kenaikan Kelas (Admin & Waka Kurikulum)

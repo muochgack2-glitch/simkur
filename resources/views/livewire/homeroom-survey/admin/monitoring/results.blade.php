@@ -60,8 +60,8 @@
 
     <!-- Tabs -->
     <div class="bg-white rounded-lg shadow-sm mb-6">
-        <div class="border-b border-gray-200">
-            <nav class="flex -mb-px">
+        <div class="border-b border-gray-200 overflow-x-auto">
+            <nav class="flex -mb-px min-w-max">
                 <!-- Tab: Per Guru -->
                 <button 
                     wire:click="setActiveTab('teachers')"
@@ -77,12 +77,29 @@
                 <!-- Tab: Per Siswa -->
                 <button 
                     wire:click="setActiveTab('students')"
-                    class="px-6 py-4 text-sm font-medium border-b-2 transition {{ $activeTab === 'students' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    class="px-6 py-4 text-sm font-medium border-b-2 transition whitespace-nowrap {{ $activeTab === 'students' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
                     <span class="flex items-center">
                         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
                         </svg>
                         Detail per Siswa
+                    </span>
+                </button>
+
+                <!-- Tab: Penetapan Guru Wali -->
+                <button 
+                    wire:click="setActiveTab('assignments')"
+                    class="px-6 py-4 text-sm font-medium border-b-2 transition whitespace-nowrap {{ $activeTab === 'assignments' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}">
+                    <span class="flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                        Penetapan Guru Wali
+                        @if($assignmentTotal > 0)
+                            <span class="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+                                {{ $assignmentTotal }}
+                            </span>
+                        @endif
                     </span>
                 </button>
             </nav>
@@ -404,6 +421,201 @@
             @if($studentResults && $studentResults->hasPages())
                 <div class="mt-4">
                     {{ $studentResults->links() }}
+                </div>
+            @endif
+        </div>
+    @endif
+
+    <!-- Tab Content: Penetapan Guru Wali -->
+    @if($activeTab === 'assignments')
+        <!-- Action Bar -->
+        <div class="bg-white rounded-lg shadow-sm p-4 sm:p-6 mb-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-semibold text-gray-800">Penetapan Otomatis Guru Wali</h2>
+                    <p class="text-sm text-gray-600 mt-1">
+                        Membagi siswa berdasarkan <strong>skor pilihan tertinggi</strong> dengan mematuhi <strong>kapasitas maksimal</strong> tiap guru. Siswa yang guru pilihannya penuh akan ditempatkan merata ke guru dengan beban paling sedikit.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+                    <button
+                        wire:click="autoAssign"
+                        wire:loading.attr="disabled"
+                        wire:confirm="Jalankan penetapan otomatis? Data penetapan sebelumnya (termasuk perubahan manual) pada periode ini akan diperbarui."
+                        class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition disabled:opacity-50">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                        <span wire:loading.remove wire:target="autoAssign">Jalankan Penetapan Otomatis</span>
+                        <span wire:loading wire:target="autoAssign">Memproses...</span>
+                    </button>
+
+                    @if($assignmentSummary['assigned'] > 0)
+                        <a href="{{ route('homeroom-survey.admin.monitoring.assignments.export', $period->id) }}"
+                           class="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-medium rounded-lg transition">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                            </svg>
+                            Export Excel Penetapan
+                        </a>
+
+                        <button
+                            wire:click="resetAssignments"
+                            wire:confirm="Yakin ingin mereset semua data penetapan guru wali pada periode ini?"
+                            class="inline-flex items-center px-4 py-2 bg-red-50 hover:bg-red-100 text-red-700 text-sm font-medium rounded-lg transition">
+                            Reset
+                        </button>
+                    @endif
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white rounded-lg shadow-sm p-4">
+                <p class="text-xs font-medium text-gray-500 uppercase">Total Ditetapkan</p>
+                <p class="text-2xl font-bold text-gray-900 mt-1">{{ $assignmentSummary['assigned'] }} <span class="text-sm font-normal text-gray-500">/ {{ $assignmentSummary['total_responses'] }}</span></p>
+            </div>
+            <div class="bg-white rounded-lg shadow-sm p-4">
+                <p class="text-xs font-medium text-gray-500 uppercase">Berdasarkan Skor</p>
+                <p class="text-2xl font-bold text-green-600 mt-1">{{ $assignmentSummary['by_score'] }}</p>
+            </div>
+            <div class="bg-white rounded-lg shadow-sm p-4">
+                <p class="text-xs font-medium text-gray-500 uppercase">Merata (Kuota Penuh)</p>
+                <p class="text-2xl font-bold text-yellow-600 mt-1">{{ $assignmentSummary['by_fallback'] }}</p>
+            </div>
+            <div class="bg-white rounded-lg shadow-sm p-4">
+                <p class="text-xs font-medium text-gray-500 uppercase">Manual / Belum</p>
+                <p class="text-2xl font-bold text-blue-600 mt-1">{{ $assignmentSummary['by_manual'] }} <span class="text-sm font-normal text-gray-500">/ {{ $assignmentSummary['unassigned'] }}</span></p>
+            </div>
+        </div>
+
+        <!-- Teacher Quota Grid -->
+        @if($candidateQuotas->isNotEmpty())
+            <div class="bg-white rounded-lg shadow-sm p-4 sm:p-6 mb-6">
+                <h3 class="text-sm font-semibold text-gray-700 uppercase tracking-wider mb-3">Ringkasan Kuota per Guru</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    @foreach($candidateQuotas as $quota)
+                        @php
+                            $cap = $quota['max_capacity'];
+                            $pct = $cap ? min(100, round(($quota['used'] / $cap) * 100)) : 0;
+                            $isFull = $cap && $quota['used'] >= $cap;
+                        @endphp
+                        <div class="border border-gray-200 rounded-lg p-3">
+                            <div class="flex items-center justify-between text-sm mb-1.5">
+                                <span class="font-medium text-gray-800 truncate pr-2">{{ $quota['teacher_name'] }}</span>
+                                <span class="font-semibold flex-shrink-0 {{ $isFull ? 'text-green-600' : 'text-gray-700' }}">
+                                    {{ $quota['used'] }}{{ $cap ? ' / ' . $cap : '' }}
+                                </span>
+                            </div>
+                            @if($cap)
+                                <div class="w-full bg-gray-100 rounded-full h-1.5">
+                                    <div class="h-1.5 rounded-full {{ $isFull ? 'bg-green-500' : 'bg-blue-500' }}" style="width: {{ $pct }}%"></div>
+                                </div>
+                            @else
+                                <p class="text-xs text-gray-400">Tanpa batas kuota</p>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
+        <!-- Assignments Table -->
+        <div class="bg-white rounded-lg shadow-sm p-4 sm:p-6 mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <input type="text"
+                       wire:model.live.debounce.300ms="searchAssignment"
+                       placeholder="Cari nama atau NIS siswa..."
+                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+
+                <select wire:model.live="filterAssignmentTeacher"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <option value="">Semua Guru Wali</option>
+                    @foreach($candidateOptions as $cand)
+                        <option value="{{ $cand->teacher_id }}">{{ $cand->teacher?->name }}</option>
+                    @endforeach
+                </select>
+
+                <select wire:model.live="filterAssignmentMethod"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                    <option value="">Semua Metode</option>
+                    <option value="auto_score">Otomatis (Skor)</option>
+                    <option value="auto_fallback">Otomatis (Merata)</option>
+                    <option value="manual">Manual</option>
+                </select>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Siswa</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kelas</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Guru Wali (Ubah Manual)</th>
+                            <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Skor</th>
+                            <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Metode</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        @forelse($assignments as $index => $assignment)
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
+                                    {{ $assignments->firstItem() + $index }}
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-gray-900">{{ $assignment->student?->name ?? '-' }}</div>
+                                    <div class="text-xs text-gray-500">NIS: {{ $assignment->student?->nis ?? '-' }}</div>
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
+                                    {{ $assignment->student?->schoolClass?->name ?? '-' }}
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    <select
+                                        wire:change="updateAssignmentTeacher({{ $assignment->id }}, $event.target.value)"
+                                        class="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                                        @foreach($candidateOptions as $cand)
+                                            <option value="{{ $cand->teacher_id }}" @selected($cand->teacher_id === $assignment->teacher_id)>
+                                                {{ $cand->teacher?->name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-center text-sm font-semibold text-gray-900">
+                                    {{ $assignment->score }}
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-center">
+                                    @if($assignment->assignment_method === 'auto_score')
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                            Skor
+                                        </span>
+                                    @elseif($assignment->assignment_method === 'auto_fallback')
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                            Merata
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                            Manual
+                                        </span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="px-6 py-12 text-center text-gray-500">
+                                    <p class="font-medium text-gray-700">Belum ada hasil penetapan guru wali.</p>
+                                    <p class="text-sm mt-1">Klik tombol <strong>Jalankan Penetapan Otomatis</strong> di atas untuk membagi siswa ke guru wali secara adil.</p>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            @if($assignments && $assignments->hasPages())
+                <div class="mt-4">
+                    {{ $assignments->links() }}
                 </div>
             @endif
         </div>

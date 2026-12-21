@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\HomeroomSurveyAssignmentsExport;
 use App\Exports\HomeroomSurveyRespondersExport;
 use App\Exports\HomeroomSurveyResultsExport;
 use App\Models\HomeroomSurveyPeriod;
@@ -29,6 +30,17 @@ class HomeroomSurveyExportController extends Controller
         return Excel::download(
             new HomeroomSurveyResultsExport($period),
             "hasil-guru-wali-{$slug}.xlsx"
+        );
+    }
+
+    public function exportAssignments($periodId)
+    {
+        $period = HomeroomSurveyPeriod::findOrFail($periodId);
+        $slug = Str::slug($period->name);
+
+        return Excel::download(
+            new HomeroomSurveyAssignmentsExport($period),
+            "penetapan-guru-wali-{$slug}.xlsx"
         );
     }
 }
