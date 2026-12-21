@@ -1,15 +1,15 @@
 <div class="max-w-md mx-auto px-4">
 
     <!-- Welcome Card -->
-    <div class="bg-white rounded-xl shadow-lg p-8 mb-6">
-        <div class="text-center mb-6">
-            <div class="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4">
-                <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <div class="bg-white rounded-xl shadow-lg p-5 sm:p-8 mb-6">
+        <div class="text-center mb-5 sm:mb-6">
+            <div class="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 bg-blue-100 rounded-full mb-3 sm:mb-4">
+                <svg class="w-7 h-7 sm:w-8 sm:h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
             </div>
-            <h2 class="text-2xl font-bold text-gray-800 mb-2">Selamat Datang</h2>
-            <p class="text-gray-600">Pilih kelas dan nama Anda untuk melanjutkan ke survey pemetaan guru wali</p>
+            <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mb-1.5 sm:mb-2">Selamat Datang</h2>
+            <p class="text-sm sm:text-base text-gray-600">Pilih kelas dan nama Anda untuk melanjutkan ke survey pemetaan guru wali</p>
         </div>
 
         @if($activePeriod)
@@ -62,7 +62,7 @@
                     <select
                         id="class_id"
                         wire:model.live="class_id"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent @error('class_id') border-red-500 @enderror"
+                        class="w-full px-3.5 py-2.5 text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent @error('class_id') border-red-500 @enderror"
                     >
                         <option value="">-- Pilih Kelas --</option>
                         @foreach($classes as $class)
@@ -82,7 +82,7 @@
                     <select
                         id="student_id"
                         wire:model="student_id"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 @error('student_id') border-red-500 @enderror"
+                        class="w-full px-3.5 py-2.5 text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 @error('student_id') border-red-500 @enderror"
                         @disabled(!$class_id)
                     >
                         <option value="">{{ $class_id ? '-- Pilih Nama Siswa --' : '-- Pilih kelas terlebih dahulu --' }}</option>
@@ -112,7 +112,7 @@
                             id="access_pin"
                             wire:model="access_pin"
                             autocomplete="off"
-                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent @error('access_pin') border-red-500 @enderror"
+                            class="w-full px-3.5 py-2.5 text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent @error('access_pin') border-red-500 @enderror"
                             placeholder="Masukkan PIN dari guru / admin"
                         >
                         @error('access_pin')
@@ -154,7 +154,7 @@
     </div>
 
     <!-- Help Section -->
-    <div class="bg-white rounded-lg shadow p-6">
+    <div class="bg-white rounded-lg shadow p-5 sm:p-6">
         <h3 class="font-semibold text-gray-800 mb-3 flex items-center">
             <svg class="w-5 h-5 text-blue-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
