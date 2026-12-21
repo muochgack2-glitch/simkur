@@ -1,5 +1,5 @@
 <div class="max-w-md mx-auto px-4">
-    
+
     <!-- Welcome Card -->
     <div class="bg-white rounded-xl shadow-lg p-8 mb-6">
         <div class="text-center mb-6">
@@ -9,7 +9,7 @@
                 </svg>
             </div>
             <h2 class="text-2xl font-bold text-gray-800 mb-2">Selamat Datang</h2>
-            <p class="text-gray-600">Silakan isi identitas Anda untuk melanjutkan ke survey pemetaan guru wali</p>
+            <p class="text-gray-600">Pilih kelas dan nama Anda untuk melanjutkan ke survey pemetaan guru wali</p>
         </div>
 
         @if($activePeriod)
@@ -26,72 +26,115 @@
                             <p class="text-blue-700 text-xs mt-0.5">Tahun Ajaran {{ $activePeriod->academicYear->name }}</p>
                         @endif
                         <p class="text-blue-700 text-xs mt-1">
-                            {{ \Carbon\Carbon::parse($activePeriod->start_date)->format('d M Y') }} - 
+                            {{ \Carbon\Carbon::parse($activePeriod->start_date)->format('d M Y') }} -
                             {{ \Carbon\Carbon::parse($activePeriod->end_date)->format('d M Y') }}
                         </p>
                     </div>
                 </div>
             </div>
 
+            <!-- Flash Messages -->
+            @if (session()->has('success'))
+                <div class="mb-4 bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg flex items-start space-x-2">
+                    <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    <span class="text-sm">{{ session('success') }}</span>
+                </div>
+            @endif
+
+            @if (session()->has('error'))
+                <div class="mb-4 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg flex items-start space-x-2">
+                    <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span class="text-sm">{{ session('error') }}</span>
+                </div>
+            @endif
+
             <!-- Validation Form -->
             <form wire:submit.prevent="submit">
-                <!-- Name Input -->
+                <!-- Class Select -->
                 <div class="mb-4">
-                    <label for="name_part" class="block text-sm font-medium text-gray-700 mb-2">
-                        Nama Anda <span class="text-red-500">*</span>
+                    <label for="class_id" class="block text-sm font-medium text-gray-700 mb-2">
+                        Pilih Kelas <span class="text-red-500">*</span>
                     </label>
-                    <input 
-                        type="text" 
-                        id="name_part"
-                        wire:model="name_part"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent @error('name_part') border-red-500 @enderror"
-                        placeholder="Masukkan minimal 1 kata dari nama Anda"
-                        autofocus
+                    <select
+                        id="class_id"
+                        wire:model.live="class_id"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent @error('class_id') border-red-500 @enderror"
                     >
-                    @error('name_part')
-                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                    @enderror
-                    <p class="mt-1 text-xs text-gray-500">Contoh: Jika nama Anda "Ahmad Suryanto", masukkan "Ahmad" atau "Suryanto"</p>
-                </div>
-
-                <!-- Birth Date Input -->
-                <div class="mb-6">
-                    <label for="birth_date" class="block text-sm font-medium text-gray-700 mb-2">
-                        Tanggal Lahir <span class="text-red-500">*</span>
-                    </label>
-                    <input 
-                        type="date" 
-                        id="birth_date"
-                        wire:model="birth_date"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent @error('birth_date') border-red-500 @enderror"
-                    >
-                    @error('birth_date')
+                        <option value="">-- Pilih Kelas --</option>
+                        @foreach($classes as $class)
+                            <option value="{{ $class->id }}">{{ $class->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('class_id')
                         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <!-- Flash Messages -->
-                @if (session()->has('error'))
-                    <div class="mb-4 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg flex items-start space-x-2">
-                        <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                        </svg>
-                        <span class="text-sm">{{ session('error') }}</span>
+                <!-- Student Select -->
+                <div class="mb-4">
+                    <label for="student_id" class="block text-sm font-medium text-gray-700 mb-2">
+                        Pilih Nama Anda <span class="text-red-500">*</span>
+                    </label>
+                    <select
+                        id="student_id"
+                        wire:model="student_id"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 @error('student_id') border-red-500 @enderror"
+                        @disabled(!$class_id)
+                    >
+                        <option value="">{{ $class_id ? '-- Pilih Nama Siswa --' : '-- Pilih kelas terlebih dahulu --' }}</option>
+                        @foreach($students as $student)
+                            @php $alreadySubmitted = in_array($student->id, $submittedIds); @endphp
+                            <option value="{{ $student->id }}" @disabled($alreadySubmitted)>
+                                {{ $student->name }}{{ $alreadySubmitted ? ' (Sudah mengisi)' : '' }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('student_id')
+                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                    <div wire:loading wire:target="class_id" class="mt-1 text-xs text-blue-600">
+                        Memuat daftar siswa...
                     </div>
+                </div>
+
+                <!-- Access PIN Input (shown only if period has PIN) -->
+                @if(filled($activePeriod->access_pin))
+                    <div class="mb-6">
+                        <label for="access_pin" class="block text-sm font-medium text-gray-700 mb-2">
+                            PIN Akses <span class="text-red-500">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="access_pin"
+                            wire:model="access_pin"
+                            autocomplete="off"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent @error('access_pin') border-red-500 @enderror"
+                            placeholder="Masukkan PIN dari guru / admin"
+                        >
+                        @error('access_pin')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+                @else
+                    <div class="mb-2"></div>
                 @endif
 
                 <!-- Submit Button -->
-                <button 
+                <button
                     type="submit"
                     class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-200 flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
                     wire:loading.attr="disabled"
                 >
-                    <span wire:loading.remove>Lanjutkan ke Survey</span>
-                    <span wire:loading>Memvalidasi...</span>
-                    <svg wire:loading.remove class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <span wire:loading.remove wire:target="submit">Lanjutkan ke Survey</span>
+                    <span wire:loading wire:target="submit">Memvalidasi...</span>
+                    <svg wire:loading.remove wire:target="submit" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
                     </svg>
-                    <svg wire:loading class="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
+                    <svg wire:loading wire:target="submit" class="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
@@ -121,19 +164,21 @@
         <div class="space-y-2 text-sm text-gray-600">
             <div class="flex items-start space-x-2">
                 <span class="text-blue-600 font-semibold">•</span>
-                <p>Masukkan <strong>minimal 1 kata</strong> dari nama lengkap Anda</p>
+                <p>Pilih <strong>kelas</strong> Anda, lalu pilih <strong>nama lengkap</strong> sesuai daftar</p>
             </div>
-            <div class="flex items-start space-x-2">
-                <span class="text-blue-600 font-semibold">•</span>
-                <p>Pastikan <strong>tanggal lahir</strong> sesuai dengan data di sekolah</p>
-            </div>
+            @if($activePeriod && filled($activePeriod->access_pin))
+                <div class="flex items-start space-x-2">
+                    <span class="text-blue-600 font-semibold">•</span>
+                    <p>Masukkan <strong>PIN akses</strong> yang diberikan oleh guru / admin</p>
+                </div>
+            @endif
             <div class="flex items-start space-x-2">
                 <span class="text-blue-600 font-semibold">•</span>
                 <p>Setiap siswa <strong>hanya dapat mengisi 1 kali</strong> per periode</p>
             </div>
             <div class="flex items-start space-x-2">
                 <span class="text-blue-600 font-semibold">•</span>
-                <p>Jika mengalami masalah, hubungi <strong>admin sekolah</strong></p>
+                <p>Jika nama Anda belum muncul atau mengalami masalah, hubungi <strong>admin sekolah</strong></p>
             </div>
         </div>
     </div>

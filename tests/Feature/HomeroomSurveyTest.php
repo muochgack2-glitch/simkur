@@ -112,7 +112,7 @@ class HomeroomSurveyTest extends TestCase
         }
     }
 
-    protected function createActivePeriod(int $maxChoices = 3): HomeroomSurveyPeriod
+    protected function createActivePeriod(int $maxChoices = 3, ?string $accessPin = 'WALI26'): HomeroomSurveyPeriod
     {
         $period = HomeroomSurveyPeriod::create([
             'name' => 'Periode Uji Guru Wali',
@@ -120,6 +120,7 @@ class HomeroomSurveyTest extends TestCase
             'start_date' => now()->subDay()->toDateString(),
             'end_date' => now()->addDay()->toDateString(),
             'max_choices_per_question' => $maxChoices,
+            'access_pin' => $accessPin,
             'is_active' => false,
             'created_by' => $this->admin->id,
         ]);
@@ -260,10 +261,19 @@ class HomeroomSurveyTest extends TestCase
             ->assertSee($period->name)
             ->assertSee($this->academicYear->year);
 
-        // Validate identity and redirect to form
+        // Wrong PIN should be blocked
         Livewire::test(PublicLanding::class)
-            ->set('name_part', 'Santoso')
-            ->set('birth_date', '2010-05-15')
+            ->set('class_id', $this->schoolClass->id)
+            ->set('student_id', $this->student1->id)
+            ->set('access_pin', 'SALAH')
+            ->call('submit')
+            ->assertNoRedirect();
+
+        // Validate class + student + PIN and redirect to form
+        Livewire::test(PublicLanding::class)
+            ->set('class_id', $this->schoolClass->id)
+            ->set('student_id', $this->student1->id)
+            ->set('access_pin', 'wali26')
             ->call('submit')
             ->assertRedirect(route('public.homeroom-survey.form'));
 
@@ -304,8 +314,9 @@ class HomeroomSurveyTest extends TestCase
 
         // Second submission attempt by same student is rejected at landing
         Livewire::test(PublicLanding::class)
-            ->set('name_part', 'Santoso')
-            ->set('birth_date', '2010-05-15')
+            ->set('class_id', $this->schoolClass->id)
+            ->set('student_id', $this->student1->id)
+            ->set('access_pin', 'WALI26')
             ->call('submit')
             ->assertNoRedirect();
     }

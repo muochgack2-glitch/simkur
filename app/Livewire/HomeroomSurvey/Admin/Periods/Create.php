@@ -15,6 +15,7 @@ class Create extends BaseComponent
     public $start_date = '';
     public $end_date = '';
     public $max_choices_per_question = 3;
+    public $access_pin = '';
     public $is_active = false;
     public $description = '';
 
@@ -41,6 +42,7 @@ class Create extends BaseComponent
         'start_date' => 'required|date',
         'end_date' => 'required|date|after_or_equal:start_date',
         'max_choices_per_question' => 'required|integer|min:3|max:10',
+        'access_pin' => 'nullable|string|max:20',
         'is_active' => 'boolean',
         'description' => 'nullable|string',
     ];
@@ -66,6 +68,7 @@ class Create extends BaseComponent
             'start_date' => $this->start_date,
             'end_date' => $this->end_date,
             'max_choices_per_question' => $this->max_choices_per_question,
+            'access_pin' => filled($this->access_pin) ? trim($this->access_pin) : null,
             'is_active' => $this->is_active,
             'description' => $this->description,
             'created_by' => auth()->id(),

@@ -17,6 +17,7 @@ class HomeroomSurveyPeriod extends Model
         'start_date',
         'end_date',
         'max_choices_per_question',
+        'access_pin',
         'is_active',
         'description',
         'created_by',
