@@ -367,7 +367,9 @@ Route::middleware(['auth', 'check.role'])->group(function () {
     Route::middleware('check.role:guru,waka_kurikulum,kepala_sekolah,admin')->prefix('guru-wali')->name('guru-wali.')->group(function () {
         Route::get('/binaan', \App\Livewire\GuruWali\MyStudents::class)->name('students');
         Route::get('/jurnal', \App\Livewire\GuruWali\Journals::class)->name('journals');
+        Route::get('/jurnal/template-word/{periodId}', [\App\Http\Controllers\GuruWaliReportController::class, 'downloadJournalTemplateWord'])->name('journals.template-word');
         Route::get('/jurnal/{journalId}/cetak', [\App\Http\Controllers\GuruWaliReportController::class, 'printJournal'])->name('journals.print');
+        Route::get('/jurnal/{journalId}/word', [\App\Http\Controllers\GuruWaliReportController::class, 'downloadJournalWord'])->name('journals.word');
         Route::get('/perkembangan', \App\Livewire\GuruWali\Progress::class)->name('progress');
         Route::get('/laporan/{periodId}/{teacherId?}', [\App\Http\Controllers\GuruWaliReportController::class, 'printReport'])->name('report.print');
         Route::get('/sk/{periodId}/download', [\App\Http\Controllers\GuruWaliReportController::class, 'downloadSk'])->name('sk.download');

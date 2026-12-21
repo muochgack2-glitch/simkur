@@ -6,11 +6,19 @@
             <h1 class="text-2xl font-bold text-gray-800">Jurnal Pertemuan Guru Wali</h1>
             <p class="text-sm text-gray-600 mt-1">Catat pertemuan perdana, rutin bulanan, maupun pendampingan khusus. Setiap jurnal dapat dicetak dalam format A4.</p>
         </div>
-        @if($periodId && $myStudents->isNotEmpty())
-            <button wire:click="openCreateModal"
-                    class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition">
-                + Tambah Jurnal Pertemuan
-            </button>
+        @if($periodId)
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('guru-wali.journals.template-word', $periodId) }}"
+                   class="inline-flex items-center px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-sm font-medium rounded-lg transition">
+                    📄 Template Word
+                </a>
+                @if($myStudents->isNotEmpty())
+                    <button wire:click="openCreateModal"
+                            class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition">
+                        + Tambah Jurnal Pertemuan
+                    </button>
+                @endif
+            </div>
         @endif
     </div>
 
@@ -95,10 +103,14 @@
                                 <span class="text-gray-500">/ {{ $total }} hadir</span>
                             </td>
                             <td class="px-4 py-3 text-center whitespace-nowrap text-xs font-medium">
-                                <div class="inline-flex items-center gap-2">
+                                <div class="inline-flex items-center gap-1.5">
                                     <a href="{{ route('guru-wali.journals.print', $journal->id) }}" target="_blank"
                                        class="px-2.5 py-1.5 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100">
-                                        🖨️ Cetak A4
+                                        🖨️ A4
+                                    </a>
+                                    <a href="{{ route('guru-wali.journals.word', $journal->id) }}"
+                                       class="px-2.5 py-1.5 rounded bg-indigo-50 text-indigo-700 hover:bg-indigo-100">
+                                        Word
                                     </a>
                                     <button wire:click="openEditModal({{ $journal->id }})"
                                             class="px-2.5 py-1.5 rounded bg-blue-50 text-blue-700 hover:bg-blue-100">

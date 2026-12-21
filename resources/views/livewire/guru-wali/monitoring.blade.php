@@ -147,10 +147,16 @@
                                         <div class="text-sm font-bold text-gray-900">{{ $j->topic }}</div>
                                         <div class="text-xs text-gray-500">{{ $j->meeting_date->format('d M Y') }} · {{ $j->meeting_type_label }} ({{ $j->meeting_mode_label }})</div>
                                     </div>
-                                    <a href="{{ route('guru-wali.journals.print', $j->id) }}" target="_blank"
-                                       class="px-3 py-1 rounded bg-emerald-50 text-emerald-700 text-xs font-semibold hover:bg-emerald-100">
-                                        🖨️ Cetak A4
-                                    </a>
+                                    <div class="flex items-center gap-1.5">
+                                        <a href="{{ route('guru-wali.journals.print', $j->id) }}" target="_blank"
+                                           class="px-3 py-1 rounded bg-emerald-50 text-emerald-700 text-xs font-semibold hover:bg-emerald-100">
+                                            🖨️ A4
+                                        </a>
+                                        <a href="{{ route('guru-wali.journals.word', $j->id) }}"
+                                           class="px-3 py-1 rounded bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100">
+                                            📄 Word
+                                        </a>
+                                    </div>
                                 </div>
                                 <p class="text-sm text-gray-700 whitespace-pre-line">{{ $j->summary }}</p>
                                 @if($j->follow_up)
