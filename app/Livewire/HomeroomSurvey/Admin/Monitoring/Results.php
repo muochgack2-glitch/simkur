@@ -89,6 +89,28 @@ class Results extends BaseComponent
     }
 
     /**
+     * Delete a single student response (allows student to refill)
+     */
+    public function deleteResponse($responseId)
+    {
+        $response = HomeroomSurveyResponse::where('period_id', $this->periodId)
+            ->with('student')
+            ->findOrFail($responseId);
+
+        $studentName = $response->student?->name ?? 'Siswa';
+        $studentId = $response->student_id;
+
+        $response->answers()->delete();
+        $response->delete();
+
+        if ($this->expandedStudentId === $studentId) {
+            $this->expandedStudentId = null;
+        }
+
+        session()->flash('success', "Jawaban {$studentName} berhasil dihapus. Siswa tersebut sekarang dapat mengisi angket kembali.");
+    }
+
+    /**
      * Get teacher results with scoring (single grouped query, no N+1)
      */
     private function getTeacherResults()

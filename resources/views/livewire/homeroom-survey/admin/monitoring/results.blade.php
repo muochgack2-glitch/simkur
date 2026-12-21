@@ -45,6 +45,19 @@
         </div>
     </div>
 
+    <!-- Flash Messages -->
+    @if (session()->has('success'))
+        <div class="mb-6 bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if (session()->has('error'))
+        <div class="mb-6 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg">
+            {{ session('error') }}
+        </div>
+    @endif
+
     <!-- Tabs -->
     <div class="bg-white rounded-lg shadow-sm mb-6">
         <div class="border-b border-gray-200">
@@ -316,11 +329,19 @@
 
                                 <!-- Action -->
                                 <td class="px-6 py-4 whitespace-nowrap text-center">
-                                    <button 
-                                        wire:click="toggleStudentDetail({{ $response->student_id }})"
-                                        class="text-blue-600 hover:text-blue-900 text-sm font-medium">
-                                        {{ $expandedStudentId === $response->student_id ? 'Tutup' : 'Detail' }}
-                                    </button>
+                                    <div class="inline-flex items-center gap-3">
+                                        <button
+                                            wire:click="toggleStudentDetail({{ $response->student_id }})"
+                                            class="text-blue-600 hover:text-blue-900 text-sm font-medium">
+                                            {{ $expandedStudentId === $response->student_id ? 'Tutup' : 'Detail' }}
+                                        </button>
+                                        <button
+                                            wire:click="deleteResponse({{ $response->id }})"
+                                            wire:confirm="Yakin ingin menghapus jawaban {{ addslashes($response->student->name) }}? Siswa tersebut akan bisa mengisi angket kembali."
+                                            class="text-red-600 hover:text-red-900 text-sm font-medium">
+                                            Hapus
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
 
