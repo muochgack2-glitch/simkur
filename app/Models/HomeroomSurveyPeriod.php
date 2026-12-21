@@ -18,6 +18,7 @@ class HomeroomSurveyPeriod extends Model
         'end_date',
         'max_choices_per_question',
         'access_pin',
+        'sk_file_path',
         'is_active',
         'description',
         'created_by',
@@ -55,6 +56,26 @@ class HomeroomSurveyPeriod extends Model
     public function assignments(): HasMany
     {
         return $this->hasMany(HomeroomSurveyAssignment::class, 'period_id');
+    }
+
+    public function gwProfiles(): HasMany
+    {
+        return $this->hasMany(GwStudentProfile::class, 'period_id');
+    }
+
+    public function gwJournals(): HasMany
+    {
+        return $this->hasMany(GwJournal::class, 'period_id');
+    }
+
+    public function gwDevelopmentRecords(): HasMany
+    {
+        return $this->hasMany(GwDevelopmentRecord::class, 'period_id');
+    }
+
+    public function gwConsultations(): HasMany
+    {
+        return $this->hasMany(GwConsultation::class, 'period_id');
     }
 
     /**

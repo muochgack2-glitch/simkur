@@ -363,6 +363,22 @@ Route::middleware(['auth', 'check.role'])->group(function () {
         Route::get('/periode/{periodId}/penetapan/export', [\App\Http\Controllers\HomeroomSurveyExportController::class, 'exportAssignments'])->name('monitoring.assignments.export');
     });
 
+    // Guru Wali — Pendampingan (Guru, Waka Kurikulum, Kepala Sekolah, Admin)
+    Route::middleware('check.role:guru,waka_kurikulum,kepala_sekolah,admin')->prefix('guru-wali')->name('guru-wali.')->group(function () {
+        Route::get('/binaan', \App\Livewire\GuruWali\MyStudents::class)->name('students');
+        Route::get('/jurnal', \App\Livewire\GuruWali\Journals::class)->name('journals');
+        Route::get('/jurnal/{journalId}/cetak', [\App\Http\Controllers\GuruWaliReportController::class, 'printJournal'])->name('journals.print');
+        Route::get('/perkembangan', \App\Livewire\GuruWali\Progress::class)->name('progress');
+        Route::get('/laporan/{periodId}/{teacherId?}', [\App\Http\Controllers\GuruWaliReportController::class, 'printReport'])->name('report.print');
+        Route::get('/sk/{periodId}/download', [\App\Http\Controllers\GuruWaliReportController::class, 'downloadSk'])->name('sk.download');
+    });
+
+    // Guru Wali — Monev (Admin, Waka Kurikulum, Kepala Sekolah)
+    Route::middleware('check.role:admin,waka_kurikulum,kepala_sekolah')->prefix('admin/pemetaan-wali')->name('guru-wali.')->group(function () {
+        Route::get('/monev', \App\Livewire\GuruWali\Monitoring::class)->name('monev');
+        Route::get('/monev/{periodId}/export', [\App\Http\Controllers\GuruWaliReportController::class, 'exportMonev'])->name('monev.export');
+    });
+
     // Class Promotion / Kenaikan Kelas (Admin & Waka Kurikulum)
     Route::middleware('check.role:admin,waka_kurikulum')->prefix('class-promotion')->name('class-promotion.')->group(function () {
         Route::get('/', ClassPromotionIndex::class)->name('index');

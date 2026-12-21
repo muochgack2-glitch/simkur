@@ -5,11 +5,15 @@ namespace App\Livewire\HomeroomSurvey\Admin\Periods;
 use App\Livewire\BaseComponent;
 use App\Models\HomeroomSurveyPeriod;
 use App\Models\AcademicYear;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
+use Livewire\WithFileUploads;
 
 class Edit extends BaseComponent
 {
+    use WithFileUploads;
+
     public HomeroomSurveyPeriod $period;
     
     public $name = '';
@@ -20,6 +24,8 @@ class Edit extends BaseComponent
     public $access_pin = '';
     public $is_active = false;
     public $description = '';
+    public $sk_file;
+    public $existing_sk_path = null;
 
     public function mount($id)
     {
@@ -33,6 +39,7 @@ class Edit extends BaseComponent
         $this->access_pin = $this->period->access_pin ?? '';
         $this->is_active = $this->period->is_active;
         $this->description = $this->period->description;
+        $this->existing_sk_path = $this->period->sk_file_path;
     }
 
     protected function rules()
@@ -45,6 +52,7 @@ class Edit extends BaseComponent
             'access_pin' => 'nullable|string|max:20',
             'is_active' => 'boolean',
             'description' => 'nullable|string',
+            'sk_file' => 'nullable|file|mimes:pdf|max:5120',
         ];
 
         // If period already has responses, don't allow changing academic year
@@ -67,13 +75,34 @@ class Edit extends BaseComponent
         'max_choices_per_question.required' => 'Jumlah pilihan guru wajib diisi.',
         'max_choices_per_question.min' => 'Minimal 3 pilihan guru per pertanyaan.',
         'max_choices_per_question.max' => 'Maksimal 10 pilihan guru per pertanyaan.',
+        'sk_file.mimes' => 'File SK harus berformat PDF.',
+        'sk_file.max' => 'Ukuran file SK maksimal 5 MB.',
     ];
+
+    public function deleteSk()
+    {
+        if ($this->existing_sk_path && Storage::disk('public')->exists($this->existing_sk_path)) {
+            Storage::disk('public')->delete($this->existing_sk_path);
+        }
+
+        $this->period->update(['sk_file_path' => null]);
+        $this->existing_sk_path = null;
+        session()->flash('success', 'File SK Penugasan berhasil dihapus.');
+    }
 
     public function save()
     {
         $this->validate();
 
         $wasActive = $this->period->is_active;
+
+        $skPath = $this->existing_sk_path;
+        if ($this->sk_file) {
+            if ($skPath && Storage::disk('public')->exists($skPath)) {
+                Storage::disk('public')->delete($skPath);
+            }
+            $skPath = $this->sk_file->store('guru-wali/sk', 'public');
+        }
 
         $this->period->update([
             'name' => $this->name,
@@ -82,6 +111,7 @@ class Edit extends BaseComponent
             'end_date' => $this->end_date,
             'max_choices_per_question' => $this->max_choices_per_question,
             'access_pin' => filled($this->access_pin) ? trim($this->access_pin) : null,
+            'sk_file_path' => $skPath,
             'is_active' => $this->is_active,
             'description' => $this->description,
         ]);

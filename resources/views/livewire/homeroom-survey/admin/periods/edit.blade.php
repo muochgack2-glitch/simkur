@@ -135,6 +135,35 @@
                 </p>
             </div>
 
+            <!-- Upload SK Penugasan Guru Wali (PDF) -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    SK Penugasan Guru Wali (PDF, Opsional)
+                </label>
+                @if($existing_sk_path)
+                    <div class="mb-3 flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg bg-green-50 border border-green-200 text-sm">
+                        <a href="{{ route('guru-wali.sk.download', $period->id) }}" target="_blank" class="text-green-800 font-medium hover:underline">
+                            📄 Lihat / Unduh SK Tersimpan
+                        </a>
+                        <button type="button"
+                                wire:click="deleteSk"
+                                wire:confirm="Yakin ingin menghapus file SK Penugasan ini?"
+                                class="text-red-600 hover:text-red-800 text-xs font-semibold">
+                            Hapus SK
+                        </button>
+                    </div>
+                @endif
+                <input type="file"
+                       wire:model="sk_file"
+                       accept="application/pdf"
+                       class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white @error('sk_file') border-red-500 @enderror">
+                @error('sk_file')
+                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
+                <div wire:loading wire:target="sk_file" class="mt-1 text-xs text-blue-600">Mengunggah file SK...</div>
+                <p class="mt-1 text-xs text-gray-500">Format PDF, maksimal 5 MB. Guru wali dapat mengunduh SK ini dari menu Binaan Saya.</p>
+            </div>
+
             <!-- Deskripsi/Petunjuk -->
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">
