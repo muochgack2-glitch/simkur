@@ -1,265 +1,298 @@
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+<div class="gwu-page">
+    @include('guru-wali._ui-styles')
 
-    <!-- Header -->
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+    <!-- Hero Banner -->
+    <div class="gwu-hero">
         <div>
-            <h1 class="text-2xl font-bold text-gray-800">Jurnal Pertemuan Guru Wali</h1>
-            <p class="text-sm text-gray-600 mt-1">Catat pertemuan perdana, rutin bulanan, maupun pendampingan khusus. Setiap jurnal dapat dicetak dalam format A4.</p>
+            <div class="gwu-hero-kicker">Program Guru Wali · SIMKUR</div>
+            <h1>Jurnal Pertemuan Guru Wali</h1>
+            <p>Catat pertemuan perdana, rutin bulanan, maupun khusus. Tersedia cetak A4, template Word, dan upload scan.</p>
         </div>
         @if($periodId)
-            <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('guru-wali.journals.template-word', $periodId) }}"
-                   class="inline-flex items-center px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-sm font-medium rounded-lg transition">
+            <div class="gwu-hero-actions">
+                <a href="{{ route('guru-wali.journals.template-word', $periodId) }}" class="gwu-btn gwu-btn-glass">
                     📄 Template Word
                 </a>
                 @if($myStudents->isNotEmpty())
-                    <button wire:click="openCreateModal"
-                            class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition">
-                        + Tambah Jurnal Pertemuan
+                    <button wire:click="openCreateModal" class="gwu-btn gwu-btn-white">
+                        + Tambah Jurnal
                     </button>
                 @endif
             </div>
         @endif
     </div>
 
+    <!-- Sub-nav Pills -->
+    <nav class="gwu-subnav">
+        <a href="{{ route('guru-wali.students') }}">👥 Binaan Saya</a>
+        <a href="{{ route('guru-wali.journals') }}" class="is-active">📝 Jurnal Pertemuan</a>
+        <a href="{{ route('guru-wali.progress') }}">📊 Perkembangan &amp; Tindak Lanjut</a>
+        @if(auth()->user()->isAdmin() || auth()->user()->isWakaKurikulum() || auth()->user()->isKepalaSekolah())
+            <a href="{{ route('guru-wali.monev') }}">🗂️ Monev</a>
+        @endif
+    </nav>
+
     <!-- Flash -->
     @if (session()->has('success'))
-        <div class="mb-4 bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg text-sm">
-            {{ session('success') }}
+        <div class="gwu-alert gwu-alert-success">
+            <span>✅</span>
+            <span>{{ session('success') }}</span>
         </div>
     @endif
     @if (session()->has('error'))
-        <div class="mb-4 bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg text-sm">
-            {{ session('error') }}
+        <div class="gwu-alert gwu-alert-error">
+            <span>⚠️</span>
+            <span>{{ session('error') }}</span>
         </div>
     @endif
 
     <!-- Filters -->
-    <div class="bg-white rounded-lg shadow-sm p-4 mb-6 grid grid-cols-1 md:grid-cols-4 gap-3">
-        <select wire:model.live="periodId" class="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+    <div class="gwu-toolbar">
+        <select wire:model.live="periodId" class="gwu-control">
             @foreach($periods as $p)
                 <option value="{{ $p->id }}">{{ $p->name }}{{ $p->is_active ? ' (Aktif)' : '' }}</option>
             @endforeach
         </select>
 
-        <input type="month" wire:model.live="filterMonth" class="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+        <input type="month" wire:model.live="filterMonth" class="gwu-control">
 
-        <select wire:model.live="filterType" class="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+        <select wire:model.live="filterType" class="gwu-control">
             <option value="">Semua Jenis Pertemuan</option>
             <option value="perdana">Pertemuan Perdana</option>
             <option value="rutin">Pertemuan Rutin</option>
             <option value="khusus">Pendampingan Khusus</option>
         </select>
-
-        <div class="flex items-center gap-2 justify-end">
-            <a href="{{ route('guru-wali.students') }}" class="px-3 py-2 text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium">
-                👥 Binaan Saya
-            </a>
-        </div>
     </div>
 
-    <!-- Journals List -->
-    <div class="bg-white rounded-lg shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-gray-50">
+    @if($journals->isEmpty())
+        <div class="gwu-empty">
+            <div class="gwu-empty-icon">📝</div>
+            @if($myStudents->isEmpty())
+                <p class="gwu-empty-title">Belum ada Peserta Didik Binaan pada periode ini</p>
+                <p class="gwu-empty-sub">Setelah penetapan dilakukan, Anda dapat mulai mencatat jurnal pertemuan di sini.</p>
+            @else
+                <p class="gwu-empty-title">Belum ada jurnal pertemuan</p>
+                <p class="gwu-empty-sub">Klik tombol <strong>+ Tambah Jurnal</strong> untuk mencatat pertemuan pertama Anda.</p>
+            @endif
+        </div>
+    @else
+        <!-- Mobile Cards -->
+        <div class="gwu-cards">
+            @foreach($journals as $journal)
+                @php
+                    $hadir = $journal->attendances->where('status', 'hadir')->count();
+                    $total = $journal->attendances->count();
+                    $badgeCls = $journal->meeting_type === 'perdana'
+                        ? 'gwu-badge-blue'
+                        : ($journal->meeting_type === 'khusus' ? 'gwu-badge-orange' : 'gwu-badge-green');
+                @endphp
+                <div class="gwu-mcard">
+                    <div class="gwu-mcard-top">
+                        <div style="min-width:0;">
+                            <div class="gwu-mcard-title gwu-text-wrap">{{ $journal->topic }}</div>
+                            <div class="gwu-mcard-sub">{{ $journal->meeting_date->format('d M Y') }} · {{ $journal->meeting_mode_label }}</div>
+                        </div>
+                        <span class="gwu-badge {{ $badgeCls }}">{{ $journal->meeting_type_label }}</span>
+                    </div>
+                    <div class="gwu-mcard-body gwu-text-wrap">{{ \Illuminate\Support\Str::limit($journal->summary, 140) }}</div>
+                    <div class="gwu-mcard-meta">
+                        <span>👥 Kehadiran: <strong>{{ $hadir }}/{{ $total }}</strong> hadir</span>
+                        @if($journal->attachment_path)
+                            <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($journal->attachment_path) }}" target="_blank" style="color:#059669;font-weight:700;text-decoration:none;">
+                                📎 Lampiran
+                            </a>
+                        @endif
+                    </div>
+                    <div class="gwu-mcard-actions">
+                        <a href="{{ route('guru-wali.journals.print', $journal->id) }}" target="_blank" class="gwu-btn gwu-btn-sm gwu-btn-soft-green">🖨️ A4</a>
+                        <a href="{{ route('guru-wali.journals.word', $journal->id) }}" class="gwu-btn gwu-btn-sm gwu-btn-soft-indigo">Word</a>
+                        <button wire:click="openEditModal({{ $journal->id }})" class="gwu-btn gwu-btn-sm gwu-btn-soft-blue">Edit</button>
+                        <button wire:click="delete({{ $journal->id }})" wire:confirm="Yakin ingin menghapus jurnal pertemuan ini?" class="gwu-btn gwu-btn-sm gwu-btn-soft-red">Hapus</button>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+
+        <!-- Desktop Table -->
+        <div class="gwu-panel gwu-table-wrap">
+            <table class="gwu-table">
+                <thead>
                     <tr>
-                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tanggal</th>
-                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Jenis / Mode</th>
-                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tema &amp; Ringkasan</th>
-                        <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Kehadiran</th>
-                        <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Aksi</th>
+                        <th>Tanggal</th>
+                        <th>Jenis / Mode</th>
+                        <th>Tema &amp; Ringkasan</th>
+                        <th class="c">Kehadiran</th>
+                        <th class="c">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="bg-white divide-y divide-gray-200">
-                    @forelse($journals as $journal)
+                <tbody>
+                    @foreach($journals as $journal)
                         @php
                             $hadir = $journal->attendances->where('status', 'hadir')->count();
                             $total = $journal->attendances->count();
+                            $badgeCls = $journal->meeting_type === 'perdana'
+                                ? 'gwu-badge-blue'
+                                : ($journal->meeting_type === 'khusus' ? 'gwu-badge-orange' : 'gwu-badge-green');
                         @endphp
-                        <tr class="hover:bg-gray-50 align-top">
-                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
-                                <div class="font-medium">{{ $journal->meeting_date->format('d M Y') }}</div>
-                                <div class="text-xs text-gray-500">{{ $journal->month_period }}</div>
+                        <tr>
+                            <td class="top" style="white-space:nowrap;">
+                                <div style="font-weight:700;color:#0f172a;">{{ $journal->meeting_date->format('d M Y') }}</div>
+                                <div style="font-size:12px;color:#64748b;">{{ $journal->month_period }}</div>
                             </td>
-                            <td class="px-4 py-3 whitespace-nowrap">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium {{ $journal->meeting_type === 'perdana' ? 'bg-blue-100 text-blue-800' : ($journal->meeting_type === 'khusus' ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-800') }}">
-                                    {{ $journal->meeting_type_label }}
-                                </span>
-                                <div class="text-xs text-gray-500 mt-1">{{ $journal->meeting_mode_label }}</div>
+                            <td class="top" style="white-space:nowrap;">
+                                <span class="gwu-badge {{ $badgeCls }}">{{ $journal->meeting_type_label }}</span>
+                                <div style="font-size:12px;color:#64748b;margin-top:4px;">{{ $journal->meeting_mode_label }}</div>
                             </td>
-                            <td class="px-4 py-3 max-w-md">
-                                <div class="text-sm font-semibold text-gray-900">{{ $journal->topic }}</div>
-                                <p class="text-xs text-gray-600 mt-0.5 line-clamp-2">{{ $journal->summary }}</p>
+                            <td class="top" style="max-width:400px;">
+                                <div style="font-weight:700;color:#0f172a;">{{ $journal->topic }}</div>
+                                <div style="font-size:12.5px;color:#475569;margin-top:3px;" class="gwu-text-wrap">{{ \Illuminate\Support\Str::limit($journal->summary, 160) }}</div>
                                 @if($journal->attachment_path)
-                                    <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($journal->attachment_path) }}" target="_blank"
-                                       class="inline-flex items-center mt-1 text-xs text-blue-600 hover:underline">
-                                        📎 Lampiran
+                                    <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($journal->attachment_path) }}" target="_blank" style="display:inline-flex;align-items:center;margin-top:5px;font-size:12px;color:#059669;font-weight:600;text-decoration:none;">
+                                        📎 Lihat Lampiran / Scan
                                     </a>
                                 @endif
                             </td>
-                            <td class="px-4 py-3 text-center whitespace-nowrap text-sm">
-                                <span class="font-semibold text-gray-900">{{ $hadir }}</span>
-                                <span class="text-gray-500">/ {{ $total }} hadir</span>
+                            <td class="c top" style="white-space:nowrap;">
+                                <span style="font-weight:800;color:#0f172a;">{{ $hadir }}</span>
+                                <span style="color:#64748b;font-size:12.5px;"> / {{ $total }} hadir</span>
                             </td>
-                            <td class="px-4 py-3 text-center whitespace-nowrap text-xs font-medium">
-                                <div class="inline-flex items-center gap-1.5">
-                                    <a href="{{ route('guru-wali.journals.print', $journal->id) }}" target="_blank"
-                                       class="px-2.5 py-1.5 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100">
-                                        🖨️ A4
-                                    </a>
-                                    <a href="{{ route('guru-wali.journals.word', $journal->id) }}"
-                                       class="px-2.5 py-1.5 rounded bg-indigo-50 text-indigo-700 hover:bg-indigo-100">
-                                        Word
-                                    </a>
-                                    <button wire:click="openEditModal({{ $journal->id }})"
-                                            class="px-2.5 py-1.5 rounded bg-blue-50 text-blue-700 hover:bg-blue-100">
-                                        Edit
-                                    </button>
-                                    <button wire:click="delete({{ $journal->id }})"
-                                            wire:confirm="Yakin ingin menghapus jurnal pertemuan ini?"
-                                            class="px-2.5 py-1.5 rounded bg-red-50 text-red-700 hover:bg-red-100">
-                                        Hapus
-                                    </button>
+                            <td class="c top" style="white-space:nowrap;">
+                                <div style="display:inline-flex;gap:5px;">
+                                    <a href="{{ route('guru-wali.journals.print', $journal->id) }}" target="_blank" class="gwu-btn gwu-btn-sm gwu-btn-soft-green">🖨️ A4</a>
+                                    <a href="{{ route('guru-wali.journals.word', $journal->id) }}" class="gwu-btn gwu-btn-sm gwu-btn-soft-indigo">Word</a>
+                                    <button wire:click="openEditModal({{ $journal->id }})" class="gwu-btn gwu-btn-sm gwu-btn-soft-blue">Edit</button>
+                                    <button wire:click="delete({{ $journal->id }})" wire:confirm="Yakin ingin menghapus jurnal pertemuan ini?" class="gwu-btn gwu-btn-sm gwu-btn-soft-red">Hapus</button>
                                 </div>
                             </td>
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="5" class="px-6 py-12 text-center text-gray-500">
-                                @if($myStudents->isEmpty())
-                                    <p class="font-medium text-gray-700">Anda belum memiliki Peserta Didik Binaan pada periode ini.</p>
-                                @else
-                                    <p class="font-medium text-gray-700">Belum ada jurnal pertemuan.</p>
-                                    <p class="text-sm mt-1">Klik tombol <strong>+ Tambah Jurnal Pertemuan</strong> untuk mencatat pertemuan pertama Anda.</p>
-                                @endif
-                            </td>
-                        </tr>
-                    @endforelse
+                    @endforeach
                 </tbody>
             </table>
         </div>
-    </div>
+    @endif
 
-    <!-- Create/Edit Modal -->
+    <!-- Create / Edit Modal -->
     @if($showModal)
-        <div class="fixed inset-0 z-50 overflow-y-auto bg-black/50 flex items-start justify-center p-4">
-            <div class="bg-white rounded-xl shadow-xl w-full max-w-3xl my-6 overflow-hidden">
-                <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-                    <h3 class="text-lg font-bold text-gray-800">{{ $editingJournalId ? 'Edit Jurnal Pertemuan' : 'Tambah Jurnal Pertemuan' }}</h3>
-                    <button wire:click="closeModal" class="text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
+        <div class="gwu-backdrop">
+            <div class="gwu-modal">
+                <div class="gwu-modal-head">
+                    <div>
+                        <h3>{{ $editingJournalId ? 'Edit Jurnal Pertemuan' : 'Tambah Jurnal Pertemuan' }}</h3>
+                        <p>Isi langsung atau cukup unggah file scan formulir Word yang sudah ditandatangani.</p>
+                    </div>
+                    <button type="button" wire:click="closeModal" class="gwu-close" aria-label="Tutup">&times;</button>
                 </div>
 
-                <form wire:submit.prevent="save" class="p-6 space-y-4">
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Jenis Pertemuan *</label>
-                            <select wire:model="meeting_type" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg">
-                                <option value="perdana">Pertemuan Perdana</option>
-                                <option value="rutin">Pertemuan Rutin</option>
-                                <option value="khusus">Pendampingan Khusus</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Mode Pertemuan *</label>
-                            <select wire:model.live="meeting_mode" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg">
-                                <option value="kelompok">Kelompok</option>
-                                <option value="individu">Individu</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal *</label>
-                            <input type="date" wire:model="meeting_date" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg">
-                            @error('meeting_date') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Tema / Topik Pertemuan *</label>
-                        <input type="text" wire:model="topic" placeholder="Contoh: Pengenalan dan Kesepakatan Pendampingan Semester Genap"
-                               class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg @error('topic') border-red-500 @enderror">
-                        @error('topic') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Ringkasan / Hasil Pertemuan <span class="text-xs text-gray-400 font-normal">(opsional jika upload scan)</span></label>
-                        <textarea wire:model="summary" rows="3" placeholder="Uraikan poin penting, diskusi, dan kondisi siswa..."
-                                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg @error('summary') border-red-500 @enderror"></textarea>
-                        @error('summary') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Rencana Tindak Lanjut (Opsional)</label>
-                        <textarea wire:model="follow_up" rows="2" placeholder="Langkah lanjut atau koordinasi yang diperlukan..."
-                                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg"></textarea>
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Lampiran Foto / PDF (Opsional, maks. 5 MB)</label>
-                        @if($existing_attachment)
-                            <div class="mb-2 flex items-center justify-between p-2 rounded bg-gray-50 border border-gray-200 text-xs">
-                                <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($existing_attachment) }}" target="_blank" class="text-blue-600 hover:underline">📎 Lihat Lampiran Saat Ini</a>
-                                <button type="button" wire:click="removeExistingAttachment" class="text-red-600 font-semibold">Hapus</button>
+                <form wire:submit.prevent="save" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+                    <div class="gwu-modal-body">
+                        <div class="gwu-form-grid-3">
+                            <div class="gwu-field">
+                                <label>Jenis Pertemuan *</label>
+                                <select wire:model="meeting_type">
+                                    <option value="perdana">Pertemuan Perdana</option>
+                                    <option value="rutin">Pertemuan Rutin</option>
+                                    <option value="khusus">Pendampingan Khusus</option>
+                                </select>
                             </div>
-                        @endif
-                        <input type="file" wire:model="attachment" accept=".jpg,.jpeg,.png,.pdf" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white">
-                        @error('attachment') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
-                        <div wire:loading wire:target="attachment" class="text-xs text-blue-600 mt-1">Mengunggah lampiran...</div>
-                    </div>
+                            <div class="gwu-field">
+                                <label>Mode Pertemuan *</label>
+                                <select wire:model.live="meeting_mode">
+                                    <option value="kelompok">Kelompok</option>
+                                    <option value="individu">Individu</option>
+                                </select>
+                            </div>
+                            <div class="gwu-field">
+                                <label>Tanggal *</label>
+                                <input type="date" wire:model="meeting_date">
+                                @error('meeting_date') <p class="gwu-err">{{ $message }}</p> @enderror
+                            </div>
+                        </div>
 
-                    <!-- Attendance Checklist -->
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Daftar Hadir Peserta Didik Binaan *</label>
-                        @error('attendances') <p class="text-xs text-red-600 mb-2">{{ $message }}</p> @enderror
-                        <div class="border border-gray-200 rounded-lg overflow-hidden max-h-64 overflow-y-auto">
-                            <table class="min-w-full divide-y divide-gray-200 text-sm">
-                                <thead class="bg-gray-50 sticky top-0">
-                                    <tr>
-                                        <th class="px-3 py-2 text-center w-10">Ikut</th>
-                                        <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Nama Siswa</th>
-                                        <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase w-32">Status</th>
-                                        <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Keterangan</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-gray-100">
-                                    @foreach($myStudents as $assignment)
-                                        @php $sid = $assignment->student_id; @endphp
+                        <div class="gwu-field">
+                            <label>Tema / Topik Pertemuan *</label>
+                            <input type="text" wire:model="topic" placeholder="Contoh: Kedisiplinan Kehadiran dan Tanggung Jawab Belajar">
+                            @error('topic') <p class="gwu-err">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div class="gwu-field">
+                            <label>Ringkasan / Hasil Pertemuan <span style="font-weight:400;color:#64748b;font-size:12px;">(opsional jika upload scan)</span></label>
+                            <textarea wire:model="summary" rows="3" placeholder="Uraikan poin penting, diskusi, dan kondisi siswa..."></textarea>
+                            @error('summary') <p class="gwu-err">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div class="gwu-field">
+                            <label>Rencana Tindak Lanjut <span style="font-weight:400;color:#64748b;font-size:12px;">(opsional)</span></label>
+                            <textarea wire:model="follow_up" rows="2" placeholder="Langkah lanjut atau koordinasi yang diperlukan..."></textarea>
+                        </div>
+
+                        <div class="gwu-upload-box">
+                            <label style="display:block;font-size:13px;font-weight:700;color:#1e3a8a;margin-bottom:6px;">
+                                📎 Upload Foto / Scan Formulir (JPG / PNG / PDF, Opsional, maks. 5 MB)
+                            </label>
+                            @if($existing_attachment)
+                                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #bfdbfe;font-size:12.5px;">
+                                    <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($existing_attachment) }}" target="_blank" style="color:#1d4ed8;font-weight:600;text-decoration:none;">Lihat Lampiran Saat Ini</a>
+                                    <button type="button" wire:click="removeExistingAttachment" class="gwu-btn gwu-btn-sm gwu-btn-soft-red">Hapus</button>
+                                </div>
+                            @endif
+                            <input type="file" wire:model="attachment" accept=".jpg,.jpeg,.png,.pdf">
+                            @error('attachment') <p class="gwu-err">{{ $message }}</p> @enderror
+                            <div wire:loading wire:target="attachment" class="gwu-hint" style="color:#1d4ed8;">Mengunggah lampiran...</div>
+                        </div>
+
+                        <!-- Attendance Checklist -->
+                        <div>
+                            <label style="display:block;font-size:13px;font-weight:700;color:#1e293b;margin-bottom:6px;">Daftar Hadir Peserta Didik Binaan *</label>
+                            @error('attendances') <p class="gwu-err" style="margin-bottom:6px;">{{ $message }}</p> @enderror
+                            <div style="border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;max-height:260px;overflow-y:auto;">
+                                <table class="gwu-table" style="font-size:12.5px;">
+                                    <thead style="position:sticky;top:0;z-index:2;">
                                         <tr>
-                                            <td class="px-3 py-2 text-center">
-                                                <input type="checkbox" wire:model="attendances.{{ $sid }}.selected" class="w-4 h-4 text-blue-600 rounded">
-                                            </td>
-                                            <td class="px-3 py-2">
-                                                <div class="font-medium text-gray-800 text-xs">{{ $assignment->student?->name }}</div>
-                                                <div class="text-[11px] text-gray-500">{{ $assignment->student?->schoolClass?->name ?? '-' }}</div>
-                                            </td>
-                                            <td class="px-3 py-2">
-                                                <select wire:model="attendances.{{ $sid }}.status" class="w-full px-2 py-1 text-xs border border-gray-300 rounded">
-                                                    <option value="hadir">Hadir</option>
-                                                    <option value="izin">Izin</option>
-                                                    <option value="sakit">Sakit</option>
-                                                    <option value="alpha">Alpha</option>
-                                                </select>
-                                            </td>
-                                            <td class="px-3 py-2">
-                                                <input type="text" wire:model="attendances.{{ $sid }}.note" placeholder="Catatan..."
-                                                       class="w-full px-2 py-1 text-xs border border-gray-300 rounded">
-                                            </td>
+                                            <th class="c" style="width:46px;">Ikut</th>
+                                            <th>Nama Siswa</th>
+                                            <th style="width:110px;">Status</th>
+                                            <th>Keterangan</th>
                                         </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($myStudents as $assignment)
+                                            @php $sid = $assignment->student_id; @endphp
+                                            <tr>
+                                                <td class="c">
+                                                    <input type="checkbox" wire:model="attendances.{{ $sid }}.selected" style="width:17px;height:17px;accent-color:#2563eb;">
+                                                </td>
+                                                <td>
+                                                    <div style="font-weight:600;color:#0f172a;">{{ $assignment->student?->name }}</div>
+                                                    <div style="font-size:11px;color:#64748b;">{{ $assignment->student?->schoolClass?->name ?? '-' }}</div>
+                                                </td>
+                                                <td>
+                                                    <select wire:model="attendances.{{ $sid }}.status" class="gwu-control" style="padding:5px 8px;font-size:13px;width:100%;">
+                                                        <option value="hadir">Hadir</option>
+                                                        <option value="izin">Izin</option>
+                                                        <option value="sakit">Sakit</option>
+                                                        <option value="alpha">Alpha</option>
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <input type="text" wire:model="attendances.{{ $sid }}.note" placeholder="Catatan..." class="gwu-control" style="padding:5px 8px;font-size:13px;width:100%;">
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="pt-3 border-t border-gray-100 flex justify-end gap-2">
-                        <button type="button" wire:click="closeModal" class="px-4 py-2 text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium">Batal</button>
-                        <button type="submit" wire:loading.attr="disabled" class="px-5 py-2 text-sm bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium disabled:opacity-50">
-                            Simpan Jurnal
-                        </button>
+                    <div class="gwu-modal-foot">
+                        <div></div>
+                        <div style="display:flex;gap:8px;">
+                            <button type="button" wire:click="closeModal" class="gwu-btn gwu-btn-ghost">Batal</button>
+                            <button type="submit" wire:loading.attr="disabled" class="gwu-btn gwu-btn-primary">Simpan Jurnal</button>
+                        </div>
                     </div>
                 </form>
             </div>
         </div>
     @endif
-
 </div>
