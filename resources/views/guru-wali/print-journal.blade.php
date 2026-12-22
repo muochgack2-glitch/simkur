@@ -109,7 +109,7 @@
                 <td style="width:30%;">: {{ $journal->meeting_date->locale('id')->isoFormat('dddd, D MMMM YYYY') }}</td>
             </tr>
             <tr>
-                <td>NIP / NUPTK</td>
+                <td>NIY</td>
                 <td>: {{ $journal->teacher?->nip_nuptk ?? '-' }}</td>
                 <td>Periode Bulan</td>
                 <td>: {{ \Carbon\Carbon::createFromFormat('Y-m', $journal->month_period)->locale('id')->isoFormat('MMMM YYYY') }}</td>
@@ -199,7 +199,7 @@
                     Guru Wali,
                     <div class="ttd-space"></div>
                     <strong><u>{{ $journal->teacher?->name ?? '-' }}</u></strong><br>
-                    NIP/NUPTK. {{ $journal->teacher?->nip_nuptk ?? '-' }}
+                    NIY. {{ $journal->teacher?->nip_nuptk ?? '-' }}
                 </td>
             </tr>
         </table>

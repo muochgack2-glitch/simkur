@@ -79,7 +79,7 @@
             <td style="width:30%;">: {{ $isTemplate ? '........................................' : $journal->meeting_date->locale('id')->isoFormat('dddd, D MMMM YYYY') }}</td>
         </tr>
         <tr>
-            <td>NIP / NUPTK</td>
+            <td>NIY</td>
             <td>: {{ $teacher?->nip_nuptk ?? '-' }}</td>
             <td>Periode Bulan</td>
             <td>: {{ $isTemplate ? '........................................' : \Carbon\Carbon::createFromFormat('Y-m', $journal->month_period)->locale('id')->isoFormat('MMMM YYYY') }}</td>
@@ -211,7 +211,7 @@
                 {{ $signatureCity }}, {{ $isTemplate ? '............................ 20...' : now()->locale('id')->isoFormat('D MMMM YYYY') }}<br>
                 Guru Wali,<br><br><br><br>
                 <strong><u>{{ $teacher?->name ?? '-' }}</u></strong><br>
-                NIP/NUPTK. {{ $teacher?->nip_nuptk ?? '-' }}
+                NIY. {{ $teacher?->nip_nuptk ?? '-' }}
             </td>
         </tr>
     </table>

@@ -85,7 +85,7 @@
             <td>&nbsp;</td>
         </tr>
         <tr>
-            <td>NIP / NUPTK</td>
+            <td>NIY</td>
             <td>{{ $teacher?->nip_nuptk ?? '-' }}</td>
         </tr>
         <tr>
@@ -234,7 +234,7 @@
                 {{ $signatureCity }}, {{ $isTemplate ? '............................ 20...' : now()->locale('id')->isoFormat('D MMMM YYYY') }}<br>
                 Guru Wali,<br><br><br>
                 <strong><u>{{ $teacher?->name ?? '-' }}</u></strong><br>
-                NIP/NUPTK. {{ $teacher?->nip_nuptk ?? '-' }}
+                NIY. {{ $teacher?->nip_nuptk ?? '-' }}
             </td>
         </tr>
     </table>

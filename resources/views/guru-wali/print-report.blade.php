@@ -92,7 +92,7 @@
                 <td style="width:23%;">: {{ $assignments->count() }} siswa</td>
             </tr>
             <tr>
-                <td>NIP / NUPTK</td>
+                <td>NIY</td>
                 <td>: {{ $teacher->nip_nuptk ?? '-' }}</td>
                 <td>Total Pertemuan</td>
                 <td>: {{ $journals->count() }} kali</td>
@@ -211,7 +211,7 @@
                     Guru Wali,
                     <div class="ttd-space"></div>
                     <strong><u>{{ $teacher->name }}</u></strong><br>
-                    NIP/NUPTK. {{ $teacher->nip_nuptk ?? '-' }}
+                    NIY. {{ $teacher->nip_nuptk ?? '-' }}
                 </td>
             </tr>
         </table>

@@ -60,7 +60,7 @@
             <td style="width:23%;">: {{ $assignments->count() }} siswa</td>
         </tr>
         <tr>
-            <td>NIP / NUPTK</td>
+            <td>NIY</td>
             <td>: {{ $teacher->nip_nuptk ?? '-' }}</td>
             <td>Tahun Pelajaran</td>
             <td>: {{ $period->academicYear?->name ?? '-' }}</td>
@@ -108,7 +108,7 @@
                 {{ $signatureCity }}, {{ now()->locale('id')->isoFormat('D MMMM YYYY') }}<br>
                 Guru Wali,<br><br><br><br>
                 <strong><u>{{ $teacher->name }}</u></strong><br>
-                NIP/NUPTK. {{ $teacher->nip_nuptk ?? '-' }}
+                NIY. {{ $teacher->nip_nuptk ?? '-' }}
             </td>
         </tr>
     </table>
