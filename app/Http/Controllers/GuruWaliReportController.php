@@ -456,4 +456,108 @@ class GuruWaliReportController extends Controller
             'Cache-Control' => 'no-cache, no-store, must-revalidate',
         ]);
     }
+
+    public function downloadStudentsWord($periodId, $teacherId = null)
+    {
+        $period = HomeroomSurveyPeriod::with('academicYear')->findOrFail($periodId);
+
+        $targetTeacherId = $teacherId ? (int) $teacherId : auth()->id();
+        if ($targetTeacherId !== auth()->id() && !$this->canMonitor()) {
+            abort(403, 'Anda tidak memiliki akses untuk mengunduh daftar binaan ini.');
+        }
+
+        $teacher = User::findOrFail($targetTeacherId);
+
+        $assignments = HomeroomSurveyAssignment::where('period_id', $period->id)
+            ->where('teacher_id', $teacher->id)
+            ->with(['student', 'student.schoolClass'])
+            ->get()
+            ->sortBy(fn ($a) => $a->student?->name ?? '')
+            ->values();
+
+        $html = view('guru-wali.word-students', [
+            'period' => $period,
+            'teacher' => $teacher,
+            'assignments' => $assignments,
+            'kopDataUri' => $this->getKopSuratDataUri(),
+            'schoolName' => Setting::getValue('school_name', 'SMK PGRI Blora'),
+            'principalName' => Setting::getValue('principal_name', '........................................'),
+            'principalNiy' => Setting::getValue('principal_niy', '........................'),
+            'signatureCity' => Setting::getValue('signature_city', 'Blora'),
+        ])->render();
+
+        $filename = 'Daftar-Peserta-Didik-Binaan-' . Str::slug($teacher->name) . '.doc';
+
+        return response($html, 200, [
+            'Content-Type' => 'application/vnd.ms-word; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Cache-Control' => 'no-cache, no-store, must-revalidate',
+        ]);
+    }
+
+    public function downloadReportWord($periodId, $teacherId = null)
+    {
+        $period = HomeroomSurveyPeriod::with('academicYear')->findOrFail($periodId);
+
+        $targetTeacherId = $teacherId ? (int) $teacherId : auth()->id();
+        if ($targetTeacherId !== auth()->id() && !$this->canMonitor()) {
+            abort(403, 'Anda tidak memiliki akses untuk mengunduh laporan ini.');
+        }
+
+        $teacher = User::findOrFail($targetTeacherId);
+
+        $assignments = HomeroomSurveyAssignment::where('period_id', $period->id)
+            ->where('teacher_id', $teacher->id)
+            ->with(['student', 'student.schoolClass'])
+            ->get()
+            ->sortBy(fn ($a) => $a->student?->name ?? '')
+            ->values();
+
+        $profiles = GwStudentProfile::where('period_id', $period->id)
+            ->where('teacher_id', $teacher->id)
+            ->get()
+            ->keyBy('student_id');
+
+        $journals = GwJournal::where('period_id', $period->id)
+            ->where('teacher_id', $teacher->id)
+            ->with('attendances')
+            ->orderBy('meeting_date')
+            ->get();
+
+        $devRecords = GwDevelopmentRecord::where('period_id', $period->id)
+            ->where('teacher_id', $teacher->id)
+            ->orderByDesc('record_date')
+            ->get()
+            ->groupBy('student_id');
+
+        $consultations = GwConsultation::where('period_id', $period->id)
+            ->where('teacher_id', $teacher->id)
+            ->with('student')
+            ->orderBy('consultation_date')
+            ->get();
+
+        $html = view('guru-wali.print-report', [
+            'isWord' => true,
+            'period' => $period,
+            'teacher' => $teacher,
+            'assignments' => $assignments,
+            'profiles' => $profiles,
+            'journals' => $journals,
+            'devRecords' => $devRecords,
+            'consultations' => $consultations,
+            'kopSuratUrl' => $this->getKopSuratDataUri(),
+            'schoolName' => Setting::getValue('school_name', 'SMK PGRI Blora'),
+            'principalName' => Setting::getValue('principal_name', '........................................'),
+            'principalNiy' => Setting::getValue('principal_niy', '........................'),
+            'signatureCity' => Setting::getValue('signature_city', 'Blora'),
+        ])->render();
+
+        $filename = 'Laporan-Akhir-Guru-Wali-' . Str::slug($teacher->name) . '.doc';
+
+        return response($html, 200, [
+            'Content-Type' => 'application/vnd.ms-word; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Cache-Control' => 'no-cache, no-store, must-revalidate',
+        ]);
+    }
 }

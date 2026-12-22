@@ -63,10 +63,12 @@
     </style>
 </head>
 <body>
-    <div class="toolbar">
-        <div>Laporan Pelaksanaan Program Guru Wali — Format A4</div>
-        <button onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
-    </div>
+    @if(empty($isWord))
+        <div class="toolbar">
+            <div>Laporan Pelaksanaan Program Guru Wali — Format A4</div>
+            <button onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+        </div>
+    @endif
 
     <div class="sheet">
         <div class="kop">

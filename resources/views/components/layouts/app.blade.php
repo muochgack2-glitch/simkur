@@ -348,6 +348,9 @@
                                      class="absolute left-0 mt-2 w-64 rounded-xl bg-white shadow-xl ring-1 ring-black ring-opacity-5 z-50 overflow-hidden">
                                     <div class="py-1">
                                         <p class="px-4 pt-2 pb-1 text-xs font-semibold text-gray-400 uppercase tracking-wider">Pendampingan</p>
+                                        <a href="{{ route('guru-wali.administration') }}" class="block px-4 py-2 text-sm {{ request()->routeIs('guru-wali.administration') ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
+                                            📂 Pusat Administrasi
+                                        </a>
                                         <a href="{{ route('guru-wali.students') }}" class="block px-4 py-2 text-sm {{ request()->routeIs('guru-wali.students') ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
                                             👥 Binaan Saya
                                         </a>
@@ -758,6 +761,9 @@
                                 <svg :class="open && 'rotate-180'" class="w-4 h-4 text-gray-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                             </button>
                             <div x-show="open" class="border-l-2 border-gray-200 pl-2 ml-2 space-y-1 mt-1">
+                                <a href="{{ route('guru-wali.administration') }}" class="block px-3 py-2 text-sm rounded-lg {{ request()->routeIs('guru-wali.administration') ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
+                                    📂 Pusat Administrasi
+                                </a>
                                 <a href="{{ route('guru-wali.students') }}" class="block px-3 py-2 text-sm rounded-lg {{ request()->routeIs('guru-wali.students') ? 'bg-blue-50 text-blue-700 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
                                     👥 Binaan Saya
                                 </a>

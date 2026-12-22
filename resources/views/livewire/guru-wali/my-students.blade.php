@@ -29,6 +29,7 @@
 
     <!-- Sub-nav Pills -->
     <nav class="gwu-subnav">
+        <a href="{{ route('guru-wali.administration') }}">📂 Pusat Administrasi</a>
         <a href="{{ route('guru-wali.students') }}" class="is-active">👥 Binaan Saya</a>
         <a href="{{ route('guru-wali.journals') }}">📝 Jurnal Pertemuan</a>
         <a href="{{ route('guru-wali.progress') }}">📊 Perkembangan &amp; Tindak Lanjut</a>
