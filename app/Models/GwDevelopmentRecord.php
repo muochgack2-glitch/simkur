@@ -27,6 +27,7 @@ class GwDevelopmentRecord extends Model
         'aspek_pengembangan',
         'catatan_pengembangan',
         'overall_note',
+        'attachment_path',
     ];
 
     protected $casts = [

@@ -18,6 +18,7 @@ class GwStudentProfile extends Model
         'minat_bakat',
         'harapan',
         'catatan_penting',
+        'attachment_path',
     ];
 
     public function period(): BelongsTo

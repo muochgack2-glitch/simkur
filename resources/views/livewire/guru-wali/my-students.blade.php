@@ -107,6 +107,12 @@
                             <td class="px-4 py-3 text-center">
                                 @if($profile)
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Sudah Diisi</span>
+                                    @if($profile->attachment_path)
+                                        <div class="mt-1">
+                                            <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($profile->attachment_path) }}" target="_blank"
+                                               class="text-[11px] text-blue-600 hover:underline">📎 Lihat Scan</a>
+                                        </div>
+                                    @endif
                                 @else
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">Belum Diisi</span>
                                 @endif
@@ -171,6 +177,19 @@
                         <label class="block text-sm font-medium text-gray-700 mb-1">Catatan Penting Lainnya</label>
                         <textarea wire:model="catatan_penting" rows="2" placeholder="Catatan khusus bila ada..."
                                   class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Upload Scan Formulir (JPG/PNG/PDF, Opsional, maks. 5 MB)</label>
+                        @if($existing_profile_attachment)
+                            <div class="mb-2 flex items-center justify-between p-2 rounded bg-gray-50 border border-gray-200 text-xs">
+                                <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($existing_profile_attachment) }}" target="_blank" class="text-blue-600 hover:underline">📎 Lihat Scan Saat Ini</a>
+                                <button type="button" wire:click="removeExistingProfileAttachment" class="text-red-600 font-semibold">Hapus</button>
+                            </div>
+                        @endif
+                        <input type="file" wire:model="profile_attachment" accept=".jpg,.jpeg,.png,.pdf" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white">
+                        @error('profile_attachment') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        <div wire:loading wire:target="profile_attachment" class="text-xs text-blue-600 mt-1">Mengunggah file scan...</div>
                     </div>
 
                     <div class="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2">

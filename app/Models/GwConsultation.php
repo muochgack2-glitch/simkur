@@ -21,6 +21,7 @@ class GwConsultation extends Model
         'coordination_with',
         'status',
         'resolved_at',
+        'attachment_path',
     ];
 
     protected $casts = [

@@ -215,6 +215,60 @@
             </td>
         </tr>
     </table>
+
+    @if($isTemplate)
+        <br clear="all" style="page-break-before:always; mso-break-type:section-break;">
+        <div class="title" style="margin-top:6pt;">
+            <h1 style="font-size:12pt;">Panduan &amp; Contoh Pengisian Faktual</h1>
+            <p>Jurnal Pertemuan Guru Wali — <em>(Tidak perlu dicetak jika hanya membutuhkan formulir kosong pada Halaman 1)</em></p>
+        </div>
+
+        <table class="box" style="background-color:#f8fafc;">
+            <tr>
+                <td>
+                    <strong>Penjelasan Singkat:</strong><br>
+                    <strong>Jurnal Pertemuan</strong> diisi setiap kali Guru Wali melaksanakan pertemuan dengan Peserta Didik Binaan — minimal <strong>1 kali setiap bulan</strong>. Dapat berupa <strong>Pertemuan Perdana</strong> (awal semester), <strong>Pertemuan Rutin</strong>, atau <strong>Pendampingan Khusus</strong> (mode <em>Kelompok</em> maupun <em>Individu</em>).
+                </td>
+            </tr>
+        </table>
+
+        <div class="sec-title">Contoh Pengisian Faktual</div>
+        <table class="meta" style="font-size:10pt;">
+            <tr>
+                <td style="width:22%;">Hari / Tanggal</td>
+                <td style="width:30%;">: Jumat, 12 Februari 2027</td>
+                <td style="width:20%;">Jenis / Mode</td>
+                <td style="width:28%;">: Rutin / Kelompok</td>
+            </tr>
+            <tr>
+                <td>Tema / Topik</td>
+                <td colspan="3">: <strong>Kedisiplinan Kehadiran dan Tanggung Jawab Belajar</strong></td>
+            </tr>
+        </table>
+
+        <table class="att" style="font-size:10pt;">
+            <thead>
+                <tr>
+                    <th style="width:32%;">Bagian</th>
+                    <th>Contoh Isi</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>A. Ringkasan / Hasil Pertemuan</strong></td>
+                    <td>Seluruh 7 peserta didik binaan berkumpul di ruang kelas setelah jam ke-8. Diskusi membahas kendala keterlambatan pagi, kebiasaan menunda tugas, serta strategi membagi waktu belajar di rumah. Siswa menyampaikan masukan secara terbuka.</td>
+                </tr>
+                <tr>
+                    <td><strong>B. Rencana Tindak Lanjut</strong></td>
+                    <td>Siswa membuat target jam tidur dan jadwal belajar harian masing-masing. Guru Wali akan memantau rekap kehadiran bulan Februari dan melakukan pendampingan individu bagi siswa yang terlambat &ge; 3 kali.</td>
+                </tr>
+                <tr>
+                    <td><strong>C. Daftar Hadir</strong></td>
+                    <td>Centang / lingkari status tiap siswa: <strong>H</strong> (Hadir), <strong>I</strong> (Izin), <strong>S</strong> (Sakit), atau <strong>A</strong> (Alpha). Misal: Ahmad Bagus Nur Hidayat — <em>Hadir</em>; siswa izin tulis alasan di kolom Keterangan.</td>
+                </tr>
+            </tbody>
+        </table>
+    @endif
 </div>
 </body>
 </html>

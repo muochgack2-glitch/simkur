@@ -172,7 +172,15 @@
                     @elseif($detailTab === 'profiles')
                         @forelse($detailProfiles as $pf)
                             <div class="border border-gray-200 rounded-lg p-4 text-sm">
-                                <div class="font-bold text-gray-900 mb-2">{{ $pf->student?->name }} <span class="text-xs font-normal text-gray-500">({{ $pf->student?->schoolClass?->name ?? '-' }})</span></div>
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                    <div class="font-bold text-gray-900">{{ $pf->student?->name }} <span class="text-xs font-normal text-gray-500">({{ $pf->student?->schoolClass?->name ?? '-' }})</span></div>
+                                    <div class="flex items-center gap-2 text-xs">
+                                        @if($pf->attachment_path)
+                                            <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($pf->attachment_path) }}" target="_blank" class="text-emerald-600 hover:underline font-medium">📎 Lihat Scan</a>
+                                        @endif
+                                        <a href="{{ route('guru-wali.profiles.word', ['periodId' => $periodId, 'studentId' => $pf->student_id]) }}" class="text-indigo-600 hover:underline font-medium">📄 Word</a>
+                                    </div>
+                                </div>
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-gray-700">
                                     <div><strong>Kondisi Awal:</strong> {{ $pf->kondisi_awal ?? '-' }}</div>
                                     <div><strong>Minat &amp; Bakat:</strong> {{ $pf->minat_bakat ?? '-' }}</div>
@@ -197,6 +205,10 @@
                                     <span class="px-2 py-0.5 rounded bg-gray-100">Pri: <strong>{{ $d->aspek_pribadi }}</strong></span>
                                     <span class="px-2 py-0.5 rounded bg-gray-100">PD: <strong>{{ $d->aspek_pengembangan }}</strong></span>
                                     <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800">Rata: <strong>{{ $d->average_score }}</strong></span>
+                                    @if($d->attachment_path)
+                                        <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($d->attachment_path) }}" target="_blank" class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 hover:underline">📎 Scan</a>
+                                    @endif
+                                    <a href="{{ route('guru-wali.development.word', $d->id) }}" class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 hover:underline">Word</a>
                                 </div>
                             </div>
                         @empty
@@ -219,6 +231,12 @@
                                 @if($c->coordination_with)
                                     <p class="text-xs text-blue-700 mt-0.5">Koordinasi: {{ $c->coordination_with }}</p>
                                 @endif
+                                <div class="mt-2 flex items-center gap-3 text-xs">
+                                    @if($c->attachment_path)
+                                        <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($c->attachment_path) }}" target="_blank" class="text-emerald-600 hover:underline font-medium">📎 Lihat Scan</a>
+                                    @endif
+                                    <a href="{{ route('guru-wali.consultations.word', $c->id) }}" class="text-indigo-600 hover:underline font-medium">📄 Word</a>
+                                </div>
                             </div>
                         @empty
                             <p class="text-sm text-gray-500 text-center py-6">Belum ada catatan konsultasi.</p>

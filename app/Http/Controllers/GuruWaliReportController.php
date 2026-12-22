@@ -348,4 +348,112 @@ class GuruWaliReportController extends Controller
             'Cache-Control' => 'no-cache, no-store, must-revalidate',
         ]);
     }
+
+    public function downloadDevelopmentTemplateWord($periodId)
+    {
+        $period = HomeroomSurveyPeriod::with('academicYear')->findOrFail($periodId);
+        $teacher = auth()->user();
+
+        $html = view('guru-wali.word-development', [
+            'isTemplate' => true,
+            'period' => $period,
+            'teacher' => $teacher,
+            'record' => null,
+            'kopDataUri' => $this->getKopSuratDataUri(),
+            'schoolName' => Setting::getValue('school_name', 'SMK PGRI Blora'),
+            'principalName' => Setting::getValue('principal_name', '........................................'),
+            'principalNiy' => Setting::getValue('principal_niy', '........................'),
+            'signatureCity' => Setting::getValue('signature_city', 'Blora'),
+        ])->render();
+
+        return response($html, 200, [
+            'Content-Type' => 'application/vnd.ms-word; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="Template-Pemantauan-5-Aspek-Guru-Wali.doc"',
+            'Cache-Control' => 'no-cache, no-store, must-revalidate',
+        ]);
+    }
+
+    public function downloadDevelopmentWord($id)
+    {
+        $record = GwDevelopmentRecord::with(['period', 'period.academicYear', 'student', 'student.schoolClass', 'teacher'])
+            ->findOrFail($id);
+
+        if ($record->teacher_id !== auth()->id() && !$this->canMonitor()) {
+            abort(403, 'Anda tidak memiliki akses untuk mengunduh data ini.');
+        }
+
+        $html = view('guru-wali.word-development', [
+            'isTemplate' => false,
+            'period' => $record->period,
+            'teacher' => $record->teacher,
+            'record' => $record,
+            'kopDataUri' => $this->getKopSuratDataUri(),
+            'schoolName' => Setting::getValue('school_name', 'SMK PGRI Blora'),
+            'principalName' => Setting::getValue('principal_name', '........................................'),
+            'principalNiy' => Setting::getValue('principal_niy', '........................'),
+            'signatureCity' => Setting::getValue('signature_city', 'Blora'),
+        ])->render();
+
+        $filename = 'Pemantauan-5-Aspek-' . Str::slug($record->student?->name ?? 'siswa') . '-' . $record->record_date->format('Y-m-d') . '.doc';
+
+        return response($html, 200, [
+            'Content-Type' => 'application/vnd.ms-word; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Cache-Control' => 'no-cache, no-store, must-revalidate',
+        ]);
+    }
+
+    public function downloadConsultationTemplateWord($periodId)
+    {
+        $period = HomeroomSurveyPeriod::with('academicYear')->findOrFail($periodId);
+        $teacher = auth()->user();
+
+        $html = view('guru-wali.word-consultation', [
+            'isTemplate' => true,
+            'period' => $period,
+            'teacher' => $teacher,
+            'consultation' => null,
+            'kopDataUri' => $this->getKopSuratDataUri(),
+            'schoolName' => Setting::getValue('school_name', 'SMK PGRI Blora'),
+            'principalName' => Setting::getValue('principal_name', '........................................'),
+            'principalNiy' => Setting::getValue('principal_niy', '........................'),
+            'signatureCity' => Setting::getValue('signature_city', 'Blora'),
+        ])->render();
+
+        return response($html, 200, [
+            'Content-Type' => 'application/vnd.ms-word; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="Template-Konsultasi-Tindak-Lanjut-Guru-Wali.doc"',
+            'Cache-Control' => 'no-cache, no-store, must-revalidate',
+        ]);
+    }
+
+    public function downloadConsultationWord($id)
+    {
+        $consultation = GwConsultation::with(['period', 'period.academicYear', 'student', 'student.schoolClass', 'teacher'])
+            ->findOrFail($id);
+
+        if ($consultation->teacher_id !== auth()->id() && !$this->canMonitor()) {
+            abort(403, 'Anda tidak memiliki akses untuk mengunduh data ini.');
+        }
+
+        $html = view('guru-wali.word-consultation', [
+            'isTemplate' => false,
+            'period' => $consultation->period,
+            'teacher' => $consultation->teacher,
+            'consultation' => $consultation,
+            'kopDataUri' => $this->getKopSuratDataUri(),
+            'schoolName' => Setting::getValue('school_name', 'SMK PGRI Blora'),
+            'principalName' => Setting::getValue('principal_name', '........................................'),
+            'principalNiy' => Setting::getValue('principal_niy', '........................'),
+            'signatureCity' => Setting::getValue('signature_city', 'Blora'),
+        ])->render();
+
+        $filename = 'Konsultasi-' . Str::slug($consultation->student?->name ?? 'siswa') . '-' . $consultation->consultation_date->format('Y-m-d') . '.doc';
+
+        return response($html, 200, [
+            'Content-Type' => 'application/vnd.ms-word; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Cache-Control' => 'no-cache, no-store, must-revalidate',
+        ]);
+    }
 }

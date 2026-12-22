@@ -12,6 +12,19 @@
                     <option value="{{ $p->id }}">{{ $p->name }}{{ $p->is_active ? ' (Aktif)' : '' }}</option>
                 @endforeach
             </select>
+            @if($periodId)
+                @if($activeTab === 'development')
+                    <a href="{{ route('guru-wali.development.template-word', $periodId) }}"
+                       class="px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-sm font-medium rounded-lg">
+                        📄 Template Word 5 Aspek
+                    </a>
+                @else
+                    <a href="{{ route('guru-wali.consultations.template-word', $periodId) }}"
+                       class="px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-sm font-medium rounded-lg">
+                        📄 Template Word Konsultasi
+                    </a>
+                @endif
+            @endif
             @if($myStudents->isNotEmpty())
                 @if($activeTab === 'development')
                     <button wire:click="openDevCreate" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg">
@@ -79,6 +92,10 @@
                                 @endforeach
                                 <td class="px-3 py-3 text-center font-bold text-gray-900">{{ $rec->average_score }}</td>
                                 <td class="px-4 py-3 text-center whitespace-nowrap text-xs font-medium">
+                                    @if($rec->attachment_path)
+                                        <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($rec->attachment_path) }}" target="_blank" class="text-emerald-600 hover:underline mr-2">📎 Scan</a>
+                                    @endif
+                                    <a href="{{ route('guru-wali.development.word', $rec->id) }}" class="text-indigo-600 hover:underline mr-2">Word</a>
                                     <button wire:click="openDevEdit({{ $rec->id }})" class="text-blue-600 hover:underline mr-2">Edit</button>
                                     <button wire:click="deleteDev({{ $rec->id }})" wire:confirm="Hapus catatan ini?" class="text-red-600 hover:underline">Hapus</button>
                                 </td>
@@ -129,6 +146,10 @@
                                     <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium {{ $c->status_color_class }}">{{ $c->status_label }}</span>
                                 </td>
                                 <td class="px-4 py-3 text-center whitespace-nowrap text-xs font-medium">
+                                    @if($c->attachment_path)
+                                        <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($c->attachment_path) }}" target="_blank" class="text-emerald-600 hover:underline mr-2">📎 Scan</a>
+                                    @endif
+                                    <a href="{{ route('guru-wali.consultations.word', $c->id) }}" class="text-indigo-600 hover:underline mr-2">Word</a>
                                     <button wire:click="openConsultEdit({{ $c->id }})" class="text-blue-600 hover:underline mr-2">Edit</button>
                                     <button wire:click="deleteConsult({{ $c->id }})" wire:confirm="Hapus catatan ini?" class="text-red-600 hover:underline">Hapus</button>
                                 </td>
@@ -194,6 +215,19 @@
                         <textarea wire:model="overall_note" rows="2" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg"></textarea>
                     </div>
 
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Upload Scan Formulir (JPG/PNG/PDF, Opsional, maks. 5 MB)</label>
+                        @if($existing_dev_attachment)
+                            <div class="mb-2 flex items-center justify-between p-2 rounded bg-gray-50 border border-gray-200 text-xs">
+                                <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($existing_dev_attachment) }}" target="_blank" class="text-blue-600 hover:underline">📎 Lihat Scan Saat Ini</a>
+                                <button type="button" wire:click="removeExistingDevAttachment" class="text-red-600 font-semibold">Hapus</button>
+                            </div>
+                        @endif
+                        <input type="file" wire:model="dev_attachment" accept=".jpg,.jpeg,.png,.pdf" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white">
+                        @error('dev_attachment') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        <div wire:loading wire:target="dev_attachment" class="text-xs text-blue-600 mt-1">Mengunggah file scan...</div>
+                    </div>
+
                     <div class="pt-3 border-t border-gray-100 flex justify-end gap-2">
                         <button type="button" wire:click="$set('showDevModal', false)" class="px-4 py-2 text-sm bg-gray-100 text-gray-700 rounded-lg font-medium">Batal</button>
                         <button type="submit" class="px-5 py-2 text-sm bg-blue-600 text-white rounded-lg font-medium">Simpan</button>
@@ -253,7 +287,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Ringkasan Konsultasi / Permasalahan *</label>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Ringkasan Konsultasi / Permasalahan <span class="text-xs text-gray-400 font-normal">(opsional jika upload scan)</span></label>
                         <textarea wire:model="issue_summary" rows="3" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg"></textarea>
                         @error('issue_summary') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
@@ -267,6 +301,19 @@
                         <label class="block text-sm font-medium text-gray-700 mb-1">Koordinasi Dengan (Opsional)</label>
                         <input type="text" wire:model="coordination_with" placeholder="Contoh: Guru BK, Wali Kelas, Orang Tua..."
                                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Upload Scan Formulir (JPG/PNG/PDF, Opsional, maks. 5 MB)</label>
+                        @if($existing_consult_attachment)
+                            <div class="mb-2 flex items-center justify-between p-2 rounded bg-gray-50 border border-gray-200 text-xs">
+                                <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($existing_consult_attachment) }}" target="_blank" class="text-blue-600 hover:underline">📎 Lihat Scan Saat Ini</a>
+                                <button type="button" wire:click="removeExistingConsultAttachment" class="text-red-600 font-semibold">Hapus</button>
+                            </div>
+                        @endif
+                        <input type="file" wire:model="consult_attachment" accept=".jpg,.jpeg,.png,.pdf" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white">
+                        @error('consult_attachment') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                        <div wire:loading wire:target="consult_attachment" class="text-xs text-blue-600 mt-1">Mengunggah file scan...</div>
                     </div>
 
                     <div class="pt-3 border-t border-gray-100 flex justify-end gap-2">

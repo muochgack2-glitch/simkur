@@ -373,6 +373,10 @@ Route::middleware(['auth', 'check.role'])->group(function () {
         Route::get('/jurnal/{journalId}/cetak', [\App\Http\Controllers\GuruWaliReportController::class, 'printJournal'])->name('journals.print');
         Route::get('/jurnal/{journalId}/word', [\App\Http\Controllers\GuruWaliReportController::class, 'downloadJournalWord'])->name('journals.word');
         Route::get('/perkembangan', \App\Livewire\GuruWali\Progress::class)->name('progress');
+        Route::get('/perkembangan/template-word/{periodId}', [\App\Http\Controllers\GuruWaliReportController::class, 'downloadDevelopmentTemplateWord'])->name('development.template-word');
+        Route::get('/perkembangan/{id}/word', [\App\Http\Controllers\GuruWaliReportController::class, 'downloadDevelopmentWord'])->name('development.word');
+        Route::get('/konsultasi/template-word/{periodId}', [\App\Http\Controllers\GuruWaliReportController::class, 'downloadConsultationTemplateWord'])->name('consultations.template-word');
+        Route::get('/konsultasi/{id}/word', [\App\Http\Controllers\GuruWaliReportController::class, 'downloadConsultationWord'])->name('consultations.word');
         Route::get('/laporan/{periodId}/{teacherId?}', [\App\Http\Controllers\GuruWaliReportController::class, 'printReport'])->name('report.print');
         Route::get('/sk/{periodId}/download', [\App\Http\Controllers\GuruWaliReportController::class, 'downloadSk'])->name('sk.download');
     });

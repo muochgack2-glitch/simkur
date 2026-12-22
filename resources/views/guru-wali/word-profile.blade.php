@@ -160,6 +160,58 @@
             </td>
         </tr>
     </table>
+
+    @if($isTemplate)
+        <br clear="all" style="page-break-before:always; mso-break-type:section-break;">
+        <div class="title" style="margin-top:6pt;">
+            <h1 style="font-size:12pt;">Panduan &amp; Contoh Pengisian Faktual</h1>
+            <p>Profil Awal Peserta Didik Binaan — <em>(Tidak perlu dicetak jika hanya membutuhkan formulir kosong pada Halaman 1)</em></p>
+        </div>
+
+        <table class="box" style="background-color:#f8fafc;">
+            <tr>
+                <td>
+                    <strong>Penjelasan Singkat:</strong><br>
+                    Formulir <strong>Profil Awal</strong> diisi <strong>1 kali di awal periode</strong> untuk setiap Peserta Didik Binaan. Tujuannya agar Guru Wali mengenal gambaran awal, potensi, dan kebutuhan pendampingan siswa secara personal.
+                </td>
+            </tr>
+        </table>
+
+        <div class="sec-title">Contoh Pengisian Faktual</div>
+        <table class="meta">
+            <tr>
+                <td style="width:24%;">Nama Peserta Didik</td>
+                <td>: <strong>Ahmad Bagus Nur Hidayat</strong> (NIS: 2024 / Kelas: X AKL)</td>
+            </tr>
+        </table>
+
+        <table class="att" style="font-size:10pt;">
+            <thead>
+                <tr>
+                    <th style="width:32%;">Bagian</th>
+                    <th>Contoh Isi</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>A. Kondisi Awal Peserta Didik</strong></td>
+                    <td>Siswa cukup aktif mengikuti pelajaran produktif akuntansi, ramah terhadap teman sekelas, dan jarang membolos. Namun, tercatat 2 kali terlambat datang pagi selama bulan pertama.</td>
+                </tr>
+                <tr>
+                    <td><strong>B. Minat, Bakat &amp; Potensi</strong></td>
+                    <td>Gemar desain grafis dan olah data spreadsheet; berminat mengikuti ekstrakurikuler jurnalistik / publikasi sekolah.</td>
+                </tr>
+                <tr>
+                    <td><strong>C. Harapan &amp; Target Pendampingan</strong></td>
+                    <td>Ingin mempertahankan nilai rapor di atas KKM, lebih disiplin datang tepat waktu, dan berani mengikuti lomba tingkat kabupaten.</td>
+                </tr>
+                <tr>
+                    <td><strong>D. Catatan Penting Lainnya</strong></td>
+                    <td>Membantu orang tua menutup usaha warung di sore/malam hari. Perlu pemantauan manajemen waktu istirahat dan belajar di rumah.</td>
+                </tr>
+            </tbody>
+        </table>
+    @endif
 </div>
 </body>
 </html>

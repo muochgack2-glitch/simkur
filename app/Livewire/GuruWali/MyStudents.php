@@ -8,11 +8,15 @@ use App\Models\GwJournal;
 use App\Models\GwStudentProfile;
 use App\Models\HomeroomSurveyAssignment;
 use App\Models\HomeroomSurveyPeriod;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
+use Livewire\WithFileUploads;
 
 class MyStudents extends BaseComponent
 {
+    use WithFileUploads;
+
     public $periodId;
     public $period;
 
@@ -24,6 +28,8 @@ class MyStudents extends BaseComponent
     public $minat_bakat = '';
     public $harapan = '';
     public $catatan_penting = '';
+    public $profile_attachment;
+    public $existing_profile_attachment = null;
 
     public function mount()
     {
@@ -65,6 +71,8 @@ class MyStudents extends BaseComponent
         $this->minat_bakat = $profile?->minat_bakat ?? '';
         $this->harapan = $profile?->harapan ?? '';
         $this->catatan_penting = $profile?->catatan_penting ?? '';
+        $this->profile_attachment = null;
+        $this->existing_profile_attachment = $profile?->attachment_path;
         $this->showProfileModal = true;
     }
 
@@ -77,6 +85,30 @@ class MyStudents extends BaseComponent
         $this->minat_bakat = '';
         $this->harapan = '';
         $this->catatan_penting = '';
+        $this->profile_attachment = null;
+        $this->existing_profile_attachment = null;
+        $this->resetValidation();
+    }
+
+    public function removeExistingProfileAttachment()
+    {
+        if (!$this->periodId || !$this->editingStudentId) {
+            return;
+        }
+
+        $profile = GwStudentProfile::where('period_id', $this->periodId)
+            ->where('teacher_id', auth()->id())
+            ->where('student_id', $this->editingStudentId)
+            ->first();
+
+        if ($profile && $profile->attachment_path) {
+            if (Storage::disk('public')->exists($profile->attachment_path)) {
+                Storage::disk('public')->delete($profile->attachment_path);
+            }
+            $profile->update(['attachment_path' => null]);
+        }
+
+        $this->existing_profile_attachment = null;
     }
 
     public function saveProfile()
@@ -96,7 +128,19 @@ class MyStudents extends BaseComponent
             'minat_bakat' => 'nullable|string|max:2000',
             'harapan' => 'nullable|string|max:2000',
             'catatan_penting' => 'nullable|string|max:2000',
+            'profile_attachment' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
+        ], [
+            'profile_attachment.mimes' => 'File scan harus berformat JPG, PNG, atau PDF.',
+            'profile_attachment.max' => 'Ukuran file scan maksimal 5 MB.',
         ]);
+
+        $attachmentPath = $this->existing_profile_attachment;
+        if ($this->profile_attachment) {
+            if ($attachmentPath && Storage::disk('public')->exists($attachmentPath)) {
+                Storage::disk('public')->delete($attachmentPath);
+            }
+            $attachmentPath = $this->profile_attachment->store('guru-wali/profiles', 'public');
+        }
 
         GwStudentProfile::updateOrCreate(
             [
@@ -109,6 +153,7 @@ class MyStudents extends BaseComponent
                 'minat_bakat' => trim($this->minat_bakat) ?: null,
                 'harapan' => trim($this->harapan) ?: null,
                 'catatan_penting' => trim($this->catatan_penting) ?: null,
+                'attachment_path' => $attachmentPath,
             ]
         );
 

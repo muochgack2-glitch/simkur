@@ -182,7 +182,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Ringkasan / Hasil Pertemuan *</label>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Ringkasan / Hasil Pertemuan <span class="text-xs text-gray-400 font-normal">(opsional jika upload scan)</span></label>
                         <textarea wire:model="summary" rows="3" placeholder="Uraikan poin penting, diskusi, dan kondisi siswa..."
                                   class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg @error('summary') border-red-500 @enderror"></textarea>
                         @error('summary') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror

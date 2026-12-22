@@ -156,17 +156,19 @@ class Journals extends BaseComponent
             return;
         }
 
+        $hasAttachment = (bool) $this->attachment || (bool) $this->existing_attachment;
+
         $this->validate([
             'meeting_type' => 'required|in:perdana,rutin,khusus',
             'meeting_mode' => 'required|in:individu,kelompok',
             'meeting_date' => 'required|date',
             'topic' => 'required|string|max:255',
-            'summary' => 'required|string|max:5000',
+            'summary' => $hasAttachment ? 'nullable|string|max:5000' : 'required|string|max:5000',
             'follow_up' => 'nullable|string|max:3000',
             'attachment' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
         ], [
             'topic.required' => 'Tema / topik pertemuan wajib diisi.',
-            'summary.required' => 'Ringkasan hasil pertemuan wajib diisi.',
+            'summary.required' => 'Ringkasan hasil pertemuan wajib diisi (atau unggah file scan formulir).',
             'attachment.mimes' => 'Lampiran harus berformat JPG, PNG, atau PDF.',
             'attachment.max' => 'Ukuran lampiran maksimal 5 MB.',
         ]);
@@ -203,7 +205,7 @@ class Journals extends BaseComponent
                     'meeting_date' => $this->meeting_date,
                     'month_period' => $monthPeriod,
                     'topic' => trim($this->topic),
-                    'summary' => trim($this->summary),
+                    'summary' => trim($this->summary) !== '' ? trim($this->summary) : '(Lihat lampiran scan formulir)',
                     'follow_up' => trim($this->follow_up) ?: null,
                     'attachment_path' => $attachmentPath,
                 ]);
@@ -217,7 +219,7 @@ class Journals extends BaseComponent
                     'meeting_date' => $this->meeting_date,
                     'month_period' => $monthPeriod,
                     'topic' => trim($this->topic),
-                    'summary' => trim($this->summary),
+                    'summary' => trim($this->summary) !== '' ? trim($this->summary) : '(Lihat lampiran scan formulir)',
                     'follow_up' => trim($this->follow_up) ?: null,
                     'attachment_path' => $attachmentPath,
                 ]);
