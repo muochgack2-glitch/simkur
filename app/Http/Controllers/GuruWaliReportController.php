@@ -278,6 +278,7 @@ class GuruWaliReportController extends Controller
 
         $kopDataUri = $this->getKopSuratDataUri();
         $schoolName = Setting::getValue('school_name', 'SMK PGRI Blora');
+        $schoolAddress = Setting::getValue('school_address', '........................................');
         $principalName = Setting::getValue('principal_name', '........................................');
         $principalNiy = Setting::getValue('principal_niy', '........................');
         $signatureCity = Setting::getValue('signature_city', 'Blora');
@@ -290,6 +291,7 @@ class GuruWaliReportController extends Controller
             'profile' => null,
             'kopDataUri' => $kopDataUri,
             'schoolName' => $schoolName,
+            'schoolAddress' => $schoolAddress,
             'principalName' => $principalName,
             'principalNiy' => $principalNiy,
             'signatureCity' => $signatureCity,
@@ -323,6 +325,7 @@ class GuruWaliReportController extends Controller
 
         $kopDataUri = $this->getKopSuratDataUri();
         $schoolName = Setting::getValue('school_name', 'SMK PGRI Blora');
+        $schoolAddress = Setting::getValue('school_address', '........................................');
         $principalName = Setting::getValue('principal_name', '........................................');
         $principalNiy = Setting::getValue('principal_niy', '........................');
         $signatureCity = Setting::getValue('signature_city', 'Blora');
@@ -335,6 +338,7 @@ class GuruWaliReportController extends Controller
             'profile' => $profile,
             'kopDataUri' => $kopDataUri,
             'schoolName' => $schoolName,
+            'schoolAddress' => $schoolAddress,
             'principalName' => $principalName,
             'principalNiy' => $principalNiy,
             'signatureCity' => $signatureCity,
