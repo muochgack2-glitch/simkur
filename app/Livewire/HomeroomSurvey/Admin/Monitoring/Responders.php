@@ -22,6 +22,7 @@ class Responders extends BaseComponent
     public $filterStatus = 'all'; // all, submitted, pending
     public $filterClass = '';
     public $filterAcademicYear = '';
+    public $perPage = 20;
     
     // Statistics
     public $totalStudents = 0;
@@ -53,6 +54,11 @@ class Responders extends BaseComponent
     }
 
     public function updatingFilterAcademicYear()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingPerPage()
     {
         $this->resetPage();
     }
@@ -148,7 +154,8 @@ class Responders extends BaseComponent
      */
     private function getStudentsWithStatus()
     {
-        $students = $this->getStudentsQuery()->paginate(20);
+        $perPage = $this->perPage === 'all' ? 10000 : max(1, (int) $this->perPage);
+        $students = $this->getStudentsQuery()->paginate($perPage);
         $studentIds = $students->pluck('id')->all();
 
         $responsesByStudent = HomeroomSurveyResponse::where('period_id', $this->periodId)

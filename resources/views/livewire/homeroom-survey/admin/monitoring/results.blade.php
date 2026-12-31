@@ -235,12 +235,29 @@
                 </table>
             </div>
 
-            <!-- Pagination -->
-            @if($teacherResults->hasPages())
-                <div class="mt-4">
-                    {{ $teacherResults->links() }}
+            <!-- Pagination & Per Page -->
+            <div class="mt-4 pt-3 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-center gap-3 text-sm text-gray-600">
+                    <span>
+                        Menampilkan {{ $teacherResults->firstItem() ?? 0 }}–{{ $teacherResults->lastItem() ?? 0 }} dari {{ $teacherResults->total() }} data
+                    </span>
+                    <label class="inline-flex items-center gap-1.5">
+                        <span>Per halaman:</span>
+                        <select wire:model.live="perPage" class="px-2.5 py-1 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500">
+                            <option value="10">10</option>
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                            <option value="all">Semua</option>
+                        </select>
+                    </label>
                 </div>
-            @endif
+                @if($teacherResults->hasPages())
+                    <div>
+                        {{ $teacherResults->links() }}
+                    </div>
+                @endif
+            </div>
         </div>
 
         <!-- Legend -->
@@ -426,12 +443,29 @@
                 </table>
             </div>
 
-            <!-- Pagination -->
-            @if($studentResults && $studentResults->hasPages())
-                <div class="mt-4">
-                    {{ $studentResults->links() }}
+            <!-- Pagination & Per Page -->
+            <div class="mt-4 pt-3 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-center gap-3 text-sm text-gray-600">
+                    <span>
+                        Menampilkan {{ $studentResults->firstItem() ?? 0 }}–{{ $studentResults->lastItem() ?? 0 }} dari {{ $studentResults->total() }} data
+                    </span>
+                    <label class="inline-flex items-center gap-1.5">
+                        <span>Per halaman:</span>
+                        <select wire:model.live="perPage" class="px-2.5 py-1 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500">
+                            <option value="10">10</option>
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                            <option value="all">Semua</option>
+                        </select>
+                    </label>
                 </div>
-            @endif
+                @if($studentResults && $studentResults->hasPages())
+                    <div>
+                        {{ $studentResults->links() }}
+                    </div>
+                @endif
+            </div>
         </div>
     @endif
 
@@ -622,11 +656,28 @@
                 </table>
             </div>
 
-            @if($assignments && $assignments->hasPages())
-                <div class="mt-4">
-                    {{ $assignments->links() }}
+            <div class="mt-4 pt-3 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-center gap-3 text-sm text-gray-600">
+                    <span>
+                        Menampilkan {{ $assignments->firstItem() ?? 0 }}–{{ $assignments->lastItem() ?? 0 }} dari {{ $assignments->total() }} data
+                    </span>
+                    <label class="inline-flex items-center gap-1.5">
+                        <span>Per halaman:</span>
+                        <select wire:model.live="perPage" class="px-2.5 py-1 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500">
+                            <option value="10">10</option>
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                            <option value="all">Semua</option>
+                        </select>
+                    </label>
                 </div>
-            @endif
+                @if($assignments && $assignments->hasPages())
+                    <div>
+                        {{ $assignments->links() }}
+                    </div>
+                @endif
+            </div>
         </div>
     @endif
 

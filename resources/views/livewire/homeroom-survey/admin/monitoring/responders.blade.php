@@ -260,12 +260,29 @@
             </table>
         </div>
 
-        <!-- Pagination -->
-        @if($students->hasPages())
-            <div class="px-6 py-4 border-t border-gray-200">
-                {{ $students->links() }}
+        <!-- Pagination & Per Page -->
+        <div class="px-6 py-4 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-3 text-sm text-gray-600">
+                <span>
+                    Menampilkan {{ $students->firstItem() ?? 0 }}–{{ $students->lastItem() ?? 0 }} dari {{ $students->total() }} data
+                </span>
+                <label class="inline-flex items-center gap-1.5">
+                    <span>Per halaman:</span>
+                    <select wire:model.live="perPage" class="px-2.5 py-1 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500">
+                        <option value="10">10</option>
+                        <option value="20">20</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                        <option value="all">Semua</option>
+                    </select>
+                </label>
             </div>
-        @endif
+            @if($students->hasPages())
+                <div>
+                    {{ $students->links() }}
+                </div>
+            @endif
+        </div>
     </div>
 
     <!-- Back Button -->

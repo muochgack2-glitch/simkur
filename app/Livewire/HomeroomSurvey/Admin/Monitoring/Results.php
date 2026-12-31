@@ -37,6 +37,7 @@ class Results extends BaseComponent
     public $searchAssignment = '';
     public $filterAssignmentTeacher = '';
     public $filterAssignmentMethod = '';
+    public $perPage = 20;
 
     // Expanded student details
     public $expandedStudentId = null;
@@ -75,6 +76,16 @@ class Results extends BaseComponent
     public function updatingFilterAssignmentMethod()
     {
         $this->resetPage();
+    }
+
+    public function updatingPerPage()
+    {
+        $this->resetPage();
+    }
+
+    private function resolvePerPage(): int
+    {
+        return $this->perPage === 'all' ? 10000 : max(1, (int) $this->perPage);
     }
 
     /**
@@ -416,7 +427,7 @@ class Results extends BaseComponent
             });
         }
 
-        $responses = $query->orderBy('submitted_at', 'desc')->paginate(20);
+        $responses = $query->orderBy('submitted_at', 'desc')->paginate($this->resolvePerPage());
 
         // Calculate recommended teacher & teacher map using eager-loaded answers (no N+1)
         foreach ($responses as $response) {
@@ -445,7 +456,7 @@ class Results extends BaseComponent
             $teacherResults = $this->getTeacherResults();
             
             // Manual pagination for collection
-            $perPage = 20;
+            $perPage = $this->resolvePerPage();
             $currentPage = $this->getPage();
             $teacherResults = collect($teacherResults);
             $paginatedTeachers = new \Illuminate\Pagination\LengthAwarePaginator(
@@ -542,7 +553,7 @@ class Results extends BaseComponent
                 $query->where('assignment_method', $this->filterAssignmentMethod);
             }
 
-            $assignments = $query->orderBy('teacher_id')->orderBy('id')->paginate(25);
+            $assignments = $query->orderBy('teacher_id')->orderBy('id')->paginate($this->resolvePerPage());
 
             return view('livewire.homeroom-survey.admin.monitoring.results', [
                 'teacherResults' => null,
