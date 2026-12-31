@@ -37,6 +37,7 @@ class Results extends BaseComponent
     public $searchAssignment = '';
     public $filterAssignmentTeacher = '';
     public $filterAssignmentMethod = '';
+    public $assignmentPriority = 'x_xi_first'; // score, x_xi_first, grade_order
     public $perPage = 20;
 
     // Expanded student details
@@ -161,7 +162,7 @@ class Results extends BaseComponent
         }
 
         $responses = HomeroomSurveyResponse::where('period_id', $this->periodId)
-            ->with('answers')
+            ->with(['answers', 'student.schoolClass'])
             ->orderBy('submitted_at', 'asc')
             ->get();
 
@@ -182,8 +183,10 @@ class Results extends BaseComponent
 
         $candidateIds = array_keys($capacities);
 
-        // Build preference lists sorted by score descending
-        $studentQueue = $responses->map(function ($response) use ($candidateIds) {
+        $priorityMode = $this->assignmentPriority;
+
+        // Build preference lists sorted by priority mode, then score descending, then submission time
+        $studentQueue = $responses->map(function ($response) use ($candidateIds, $priorityMode) {
             $scores = $response->calculateTeacherScores();
             $filtered = [];
             foreach ($scores as $teacherId => $score) {
@@ -193,14 +196,34 @@ class Results extends BaseComponent
             }
 
             $topScore = !empty($filtered) ? reset($filtered) : 0;
+            $grade = strtoupper(trim($response->student?->schoolClass?->grade ?? ''));
+
+            $gradePriority = match ($priorityMode) {
+                'x_xi_first' => match ($grade) {
+                    'X', 'XI' => 1,
+                    'XII' => 2,
+                    default => 99,
+                },
+                'grade_order' => match ($grade) {
+                    'X' => 1,
+                    'XI' => 2,
+                    'XII' => 3,
+                    default => 99,
+                },
+                default => 1,
+            };
 
             return [
                 'student_id' => $response->student_id,
+                'grade_priority' => $gradePriority,
                 'submitted_at' => $response->submitted_at?->timestamp ?? 0,
                 'top_score' => $topScore,
                 'scores' => $filtered,
             ];
         })->sort(function ($a, $b) {
+            if ($a['grade_priority'] !== $b['grade_priority']) {
+                return $a['grade_priority'] <=> $b['grade_priority'];
+            }
             if ($a['top_score'] !== $b['top_score']) {
                 return $b['top_score'] <=> $a['top_score'];
             }
