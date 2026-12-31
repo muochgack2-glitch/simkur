@@ -402,10 +402,17 @@ class Results extends BaseComponent
             });
         }
 
-        // Class filter
+        // Class filter (supports "grade:X" for exact grade or exact class name)
         if ($this->filterClass) {
-            $query->whereHas('student.schoolClass', function ($q) {
-                $q->where('name', 'like', $this->filterClass . '%');
+            $filterClass = $this->filterClass;
+            $query->whereHas('student.schoolClass', function ($q) use ($filterClass) {
+                if (str_starts_with($filterClass, 'grade:')) {
+                    $q->where('grade', substr($filterClass, 6));
+                } elseif (in_array($filterClass, ['X', 'XI', 'XII'], true)) {
+                    $q->where('grade', $filterClass);
+                } else {
+                    $q->where('name', $filterClass);
+                }
             });
         }
 
@@ -461,10 +468,22 @@ class Results extends BaseComponent
             ]);
         } elseif ($this->activeTab === 'students') {
             $studentResults = $this->getStudentResults();
+            $classes = User::where('role', 'siswa')
+                ->where('is_active', true)
+                ->where('is_alumni', false)
+                ->whereNotNull('class_id')
+                ->with('schoolClass')
+                ->get()
+                ->pluck('schoolClass.name')
+                ->filter()
+                ->unique()
+                ->sort()
+                ->values();
             
             return view('livewire.homeroom-survey.admin.monitoring.results', [
                 'teacherResults' => null,
                 'studentResults' => $studentResults,
+                'classes' => $classes,
                 'assignments' => null,
                 'assignmentSummary' => null,
                 'candidateQuotas' => collect(),

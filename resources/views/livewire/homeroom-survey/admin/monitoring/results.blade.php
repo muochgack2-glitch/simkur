@@ -278,9 +278,18 @@
                     <select wire:model.live="filterClass" 
                             class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
                         <option value="">Semua Kelas</option>
-                        @foreach(['X', 'XI', 'XII'] as $grade)
-                            <option value="{{ $grade }}">Kelas {{ $grade }}</option>
-                        @endforeach
+                        <optgroup label="Per Tingkat">
+                            <option value="grade:X">Kelas X</option>
+                            <option value="grade:XI">Kelas XI</option>
+                            <option value="grade:XII">Kelas XII</option>
+                        </optgroup>
+                        @if(isset($classes) && $classes->isNotEmpty())
+                            <optgroup label="Per Kelas">
+                                @foreach($classes as $className)
+                                    <option value="{{ $className }}">{{ $className }}</option>
+                                @endforeach
+                            </optgroup>
+                        @endif
                     </select>
                 </div>
             </div>

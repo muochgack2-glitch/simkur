@@ -102,10 +102,17 @@ class Responders extends BaseComponent
             });
         }
 
-        // Class filter
+        // Class filter (supports "grade:X" for exact grade or exact class name)
         if ($this->filterClass) {
-            $query->whereHas('schoolClass', function ($q) {
-                $q->where('name', 'like', $this->filterClass . '%');
+            $filterClass = $this->filterClass;
+            $query->whereHas('schoolClass', function ($q) use ($filterClass) {
+                if (str_starts_with($filterClass, 'grade:')) {
+                    $q->where('grade', substr($filterClass, 6));
+                } elseif (in_array($filterClass, ['X', 'XI', 'XII'], true)) {
+                    $q->where('grade', $filterClass);
+                } else {
+                    $q->where('name', $filterClass);
+                }
             });
         }
 
